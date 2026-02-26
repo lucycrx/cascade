@@ -373,24 +373,6 @@ button:focus-visible {
   top: var(--space-md);
 }
 
-/* ===== Skip to main content (a11y) ===== */
-.skip-link {
-  position: absolute;
-  top: -40px;
-  left: 0;
-  padding: var(--space-sm) var(--space-lg);
-  background: var(--color-interactive-primary);
-  color: #FFFFFF;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  z-index: 1000;
-  transition: top var(--transition-fast);
-}
-
-.skip-link:focus {
-  top: 0;
-}
-
 /* ===== Dialog Backdrop ===== */
 dialog::backdrop {
   background: rgba(0, 0, 0, 0.4);
@@ -404,39 +386,5 @@ dialog::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* ===== Responsive: Tablet (<= 1024px) ===== */
-@media (max-width: 1024px) {
-  :root {
-    --sidebar-width: 200px;
-  }
-
-  .app-main {
-    padding: var(--space-lg);
-  }
-}
-
-/* ===== Responsive: Mobile (<= 768px) ===== */
-@media (max-width: 768px) {
-  :root {
-    --sidebar-width: 0px;
-  }
-
-  .sidebar {
-    transform: translateX(-100%);
-    transition: transform var(--transition-normal);
-    width: 240px;
-  }
-
-  .sidebar--open {
-    transform: translateX(0);
-  }
-
-  .app-main {
-    margin-left: 0;
-    max-width: 100vw;
-    padding: var(--space-md);
   }
 }
