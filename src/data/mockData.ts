@@ -1,5 +1,6 @@
 import {
   Workstream,
+  WorkstreamConfig,
   DataSource,
   Update,
   ProgramUpdate,
@@ -10,51 +11,48 @@ import {
   ProgramMilestone,
   TeamMember,
   ProgramConfig,
-  WorkstreamConfig,
   DistributionChannel,
 } from '../types';
 
-// ── Workstreams ──────────────────────────────────────────
-
+// ===== Workstreams =====
 export const workstreams: Workstream[] = [
   {
     id: 'ws-platform',
     name: 'Platform',
     lead: 'Alex Chen',
     status: 'on-track',
-    description: 'Core platform infrastructure and API layer for the developer tooling revamp.',
+    description: 'Core platform infrastructure and API modernization',
   },
   {
     id: 'ws-mobile',
     name: 'Mobile',
-    lead: 'Maria Garcia',
+    lead: 'Jordan Rivera',
     status: 'at-risk',
-    description: 'Mobile SDK and companion app for on-the-go developer workflows.',
+    description: 'Mobile app redesign and cross-platform support',
   },
   {
     id: 'ws-data',
     name: 'Data Pipeline',
-    lead: 'James Liu',
+    lead: 'Priya Patel',
     status: 'on-track',
-    description: 'Data ingestion, transformation, and analytics pipeline for developer metrics.',
+    description: 'Data ingestion, processing, and analytics pipeline',
   },
   {
     id: 'ws-design',
     name: 'Design System',
-    lead: 'Priya Patel',
+    lead: 'Marcus Thompson',
     status: 'off-track',
-    description: 'Unified component library and design tokens across all Atlas surfaces.',
+    description: 'Unified design system and component library',
   },
 ];
 
-// ── Data Sources ─────────────────────────────────────────
-
+// ===== Data Sources =====
 export const dataSources: DataSource[] = [
   {
     id: 'ds-1',
     type: 'dashboard',
-    name: 'Platform Health Dashboard',
-    url: 'https://internal.atlas/dashboards/platform',
+    name: 'Platform Metrics Dashboard',
+    url: 'https://metrics.internal/platform',
     lastSync: '2026-02-25T10:30:00Z',
     status: 'connected',
     privacyLevel: 'team-only',
@@ -63,454 +61,70 @@ export const dataSources: DataSource[] = [
     id: 'ds-2',
     type: 'meeting-notes',
     name: 'Weekly Platform Standup',
-    url: 'https://internal.atlas/notes/standup',
-    lastSync: '2026-02-24T14:00:00Z',
+    url: 'https://docs.internal/platform-standup',
+    lastSync: '2026-02-24T15:00:00Z',
     status: 'connected',
-    privacyLevel: 'team-only',
+    privacyLevel: 'public',
   },
   {
     id: 'ds-3',
     type: 'chat',
-    name: '#atlas-platform',
-    url: 'https://chat.internal/atlas-platform',
-    lastSync: '2026-02-25T11:00:00Z',
+    name: '#mobile-dev Channel',
+    url: 'https://chat.internal/mobile-dev',
+    lastSync: '2026-02-25T09:00:00Z',
     status: 'syncing',
-    privacyLevel: 'public',
+    privacyLevel: 'team-only',
   },
   {
     id: 'ds-4',
     type: 'dashboard',
-    name: 'Mobile Crash Reports',
-    url: 'https://internal.atlas/dashboards/mobile-crashes',
-    lastSync: '2026-02-25T09:15:00Z',
+    name: 'Mobile App Analytics',
+    url: 'https://analytics.internal/mobile',
+    lastSync: '2026-02-25T08:00:00Z',
     status: 'connected',
-    privacyLevel: 'team-only',
+    privacyLevel: 'public',
   },
   {
     id: 'ds-5',
     type: 'meeting-notes',
-    name: 'Data Pipeline Review',
-    url: 'https://internal.atlas/notes/data-review',
-    lastSync: '2026-02-23T16:30:00Z',
+    name: 'Data Pipeline Design Reviews',
+    url: 'https://docs.internal/data-reviews',
+    lastSync: '2026-02-23T14:00:00Z',
     status: 'error',
     privacyLevel: 'private',
   },
   {
     id: 'ds-6',
     type: 'chat',
-    name: '#atlas-design',
-    url: 'https://chat.internal/atlas-design',
-    lastSync: '2026-02-25T08:45:00Z',
+    name: '#design-system-dev Channel',
+    url: 'https://chat.internal/design-system',
+    lastSync: '2026-02-25T11:00:00Z',
     status: 'connected',
     privacyLevel: 'public',
   },
 ];
 
-// ── Updates ──────────────────────────────────────────────
-
-export const updates: Update[] = [
-  {
-    id: 'upd-1',
-    workstreamId: 'ws-platform',
-    content: 'Completed API gateway migration to v3. All endpoints now support GraphQL subscriptions. Performance benchmarks show 40% improvement in p99 latency.',
-    status: 'published',
-    createdAt: '2026-02-24T10:00:00Z',
-    syncWindow: { from: '2026-02-17T00:00:00Z', to: '2026-02-24T00:00:00Z' },
-    sourceIds: ['ds-1', 'ds-2'],
-    author: 'Alex Chen',
-  },
-  {
-    id: 'upd-2',
-    workstreamId: 'ws-mobile',
-    content: 'Mobile SDK beta 2 delayed due to iOS 19 compatibility issues. Crash rate on Android reduced from 2.1% to 0.8%. Need additional QA resources for release candidate.',
-    status: 'published',
-    createdAt: '2026-02-24T11:30:00Z',
-    syncWindow: { from: '2026-02-17T00:00:00Z', to: '2026-02-24T00:00:00Z' },
-    sourceIds: ['ds-4'],
-    author: 'Maria Garcia',
-  },
-  {
-    id: 'upd-3',
-    workstreamId: 'ws-data',
-    content: 'Real-time streaming pipeline now processing 500K events/sec. Schema registry v2 deployed. Migration of legacy batch jobs 80% complete.',
-    status: 'published',
-    createdAt: '2026-02-24T09:00:00Z',
-    syncWindow: { from: '2026-02-17T00:00:00Z', to: '2026-02-24T00:00:00Z' },
-    sourceIds: ['ds-5'],
-    author: 'James Liu',
-  },
-  {
-    id: 'upd-4',
-    workstreamId: 'ws-design',
-    content: 'Component audit complete — 47 components need migration to new token system. Dark mode support blocked on platform token finalization. Typography scale finalized.',
-    status: 'review',
-    createdAt: '2026-02-24T14:00:00Z',
-    syncWindow: { from: '2026-02-17T00:00:00Z', to: '2026-02-24T00:00:00Z' },
-    sourceIds: ['ds-6'],
-    author: 'Priya Patel',
-  },
-  {
-    id: 'upd-5',
-    workstreamId: 'ws-platform',
-    content: 'Auth service refactor shipped. SSO integration with SAML 2.0 tested and verified. Rate limiting rules updated for new API tiers.',
-    status: 'published',
-    createdAt: '2026-02-17T10:00:00Z',
-    syncWindow: { from: '2026-02-10T00:00:00Z', to: '2026-02-17T00:00:00Z' },
-    sourceIds: ['ds-1', 'ds-3'],
-    author: 'Alex Chen',
-  },
-  {
-    id: 'upd-6',
-    workstreamId: 'ws-mobile',
-    content: 'Push notification infrastructure rebuilt for improved delivery rates. Beta 1 feedback collected — 23 issues logged, 15 resolved. Team onboarded new iOS engineer.',
-    status: 'published',
-    createdAt: '2026-02-17T11:00:00Z',
-    syncWindow: { from: '2026-02-10T00:00:00Z', to: '2026-02-17T00:00:00Z' },
-    sourceIds: ['ds-4'],
-    author: 'Maria Garcia',
-  },
-  {
-    id: 'upd-7',
-    workstreamId: 'ws-data',
-    content: 'Data warehouse migration Phase 2 complete. Query performance improved 3x for aggregate reports. Started work on real-time streaming pipeline.',
-    status: 'published',
-    createdAt: '2026-02-17T09:00:00Z',
-    syncWindow: { from: '2026-02-10T00:00:00Z', to: '2026-02-17T00:00:00Z' },
-    sourceIds: ['ds-5'],
-    author: 'James Liu',
-  },
-  {
-    id: 'upd-8',
-    workstreamId: 'ws-platform',
-    content: 'Initial API gateway v3 prototype. Load testing infrastructure set up. Identified 12 breaking changes requiring migration guides.',
-    status: 'published',
-    createdAt: '2026-02-10T10:00:00Z',
-    syncWindow: { from: '2026-02-03T00:00:00Z', to: '2026-02-10T00:00:00Z' },
-    sourceIds: ['ds-1'],
-    author: 'Alex Chen',
-  },
-];
-
-// ── Program Updates ──────────────────────────────────────
-
-export const programUpdates: ProgramUpdate[] = [
-  {
-    id: 'pu-1',
-    includedUpdateIds: ['upd-1', 'upd-2', 'upd-3', 'upd-4'],
-    content: 'This week Project Atlas made significant progress across infrastructure and data. The Platform team completed the API gateway migration with impressive performance gains. Mobile faces delays due to iOS 19 compatibility but has dramatically improved Android stability. Data Pipeline is scaling well with real-time processing. Design System is progressing on the component audit but remains blocked on token finalization.',
-    status: 'published',
-    createdAt: '2026-02-24T16:00:00Z',
-    distributionChannels: ['#atlas-updates', 'atlas-team@company.com'],
-  },
-  {
-    id: 'pu-2',
-    includedUpdateIds: ['upd-5', 'upd-6', 'upd-7'],
-    content: 'Project Atlas Week 7 update: Platform shipped auth refactor with SSO support. Mobile rebuilt push notifications and is processing beta feedback. Data Pipeline completed warehouse migration Phase 2 with 3x query improvements.',
-    status: 'published',
-    createdAt: '2026-02-17T16:00:00Z',
-    distributionChannels: ['#atlas-updates', 'atlas-team@company.com'],
-  },
-  {
-    id: 'pu-3',
-    includedUpdateIds: ['upd-8'],
-    content: 'Project Atlas Week 6: Platform prototyped API gateway v3 and set up load testing. Data and Mobile workstreams focused on foundational work for upcoming feature pushes.',
-    status: 'published',
-    createdAt: '2026-02-10T16:00:00Z',
-    distributionChannels: ['#atlas-updates'],
-  },
-];
-
-// ── Timeline Events ──────────────────────────────────────
-
-export const timelineEvents: TimelineEvent[] = [
-  {
-    id: 'evt-1',
-    date: '2026-02-25T09:00:00Z',
-    type: 'blocker',
-    title: 'Design tokens not finalized',
-    description: 'Design system dark mode implementation blocked until platform team finalizes token schema. Estimated 1 week delay.',
-    workstreamId: 'ws-design',
-    comments: [
-      { id: 'c1', author: 'Priya Patel', content: 'Need token schema from Platform by EOW to stay on schedule.', timestamp: '2026-02-25T09:30:00Z' },
-      { id: 'c2', author: 'Alex Chen', content: 'Working on it — will have a draft by Wednesday.', timestamp: '2026-02-25T10:15:00Z' },
-    ],
-  },
-  {
-    id: 'evt-2',
-    date: '2026-02-24T14:00:00Z',
-    type: 'milestone',
-    title: 'API Gateway v3 migration complete',
-    description: 'Successfully migrated all 47 API endpoints to the new v3 gateway with GraphQL subscription support.',
-    workstreamId: 'ws-platform',
-    comments: [
-      { id: 'c3', author: 'Sarah Kim', content: 'Great work team! The perf numbers are impressive.', timestamp: '2026-02-24T15:00:00Z' },
-    ],
-  },
-  {
-    id: 'evt-3',
-    date: '2026-02-23T11:00:00Z',
-    type: 'risk',
-    title: 'iOS 19 compatibility issues',
-    description: 'New iOS 19 APIs have breaking changes affecting our push notification and background sync modules.',
-    workstreamId: 'ws-mobile',
-    comments: [
-      { id: 'c4', author: 'Maria Garcia', content: 'Filed radar with Apple. Workaround in progress.', timestamp: '2026-02-23T12:00:00Z' },
-      { id: 'c5', author: 'Sarah Kim', content: 'Should we flag this to leadership?', timestamp: '2026-02-23T13:00:00Z' },
-      { id: 'c6', author: 'Maria Garcia', content: 'Yes, adding to risk register. May impact beta timeline by 1-2 weeks.', timestamp: '2026-02-23T14:00:00Z' },
-    ],
-  },
-  {
-    id: 'evt-4',
-    date: '2026-02-22T10:00:00Z',
-    type: 'decision',
-    title: 'Adopted GraphQL subscriptions for real-time',
-    description: 'Decided to use GraphQL subscriptions instead of WebSockets for real-time data updates across all Atlas surfaces.',
-    workstreamId: 'ws-platform',
-    comments: [],
-  },
-  {
-    id: 'evt-5',
-    date: '2026-02-20T16:00:00Z',
-    type: 'milestone',
-    title: 'Real-time pipeline reaches 500K events/sec',
-    description: 'Streaming pipeline throughput target achieved. Processing is stable with p99 < 50ms.',
-    workstreamId: 'ws-data',
-    comments: [
-      { id: 'c7', author: 'James Liu', content: 'Next target: 1M events/sec by end of March.', timestamp: '2026-02-20T17:00:00Z' },
-    ],
-  },
-  {
-    id: 'evt-6',
-    date: '2026-02-18T09:00:00Z',
-    type: 'blocker',
-    title: 'Legacy batch job migration stalled',
-    description: 'Three legacy batch jobs have undocumented dependencies on deprecated data formats. Need archaeology session to untangle.',
-    workstreamId: 'ws-data',
-    comments: [
-      { id: 'c8', author: 'James Liu', content: 'Scheduling deep-dive with the original authors next week.', timestamp: '2026-02-18T10:00:00Z' },
-    ],
-  },
-  {
-    id: 'evt-7',
-    date: '2026-02-15T14:00:00Z',
-    type: 'milestone',
-    title: 'Auth service refactor shipped',
-    description: 'SSO integration with SAML 2.0 is live. All teams can now use centralized authentication.',
-    workstreamId: 'ws-platform',
-    comments: [],
-  },
-  {
-    id: 'evt-8',
-    date: '2026-02-13T11:00:00Z',
-    type: 'risk',
-    title: 'Android crash rate elevated',
-    description: 'Android crash rate spiked to 2.1% after beta 1 release. Primarily affecting devices with < 4GB RAM.',
-    workstreamId: 'ws-mobile',
-    comments: [
-      { id: 'c9', author: 'Maria Garcia', content: 'Root cause identified — memory leak in image caching. Fix in progress.', timestamp: '2026-02-13T15:00:00Z' },
-    ],
-  },
-  {
-    id: 'evt-9',
-    date: '2026-02-10T09:00:00Z',
-    type: 'decision',
-    title: 'Typography scale finalized',
-    description: 'Agreed on a modular type scale: 11/13/15/17/20/24/32px. All components will adopt this by end of sprint.',
-    workstreamId: 'ws-design',
-    comments: [],
-  },
-  {
-    id: 'evt-10',
-    date: '2026-02-07T10:00:00Z',
-    type: 'milestone',
-    title: 'Component audit complete',
-    description: 'Audited all 47 existing components. 23 need full redesign, 18 need token migration, 6 are deprecated.',
-    workstreamId: 'ws-design',
-    comments: [],
-  },
-  {
-    id: 'evt-11',
-    date: '2026-02-03T15:00:00Z',
-    type: 'risk',
-    title: 'Data warehouse query performance degradation',
-    description: 'Aggregate report queries taking 3x longer than baseline after data volume increase.',
-    workstreamId: 'ws-data',
-    comments: [],
-  },
-  {
-    id: 'evt-12',
-    date: '2026-01-28T11:00:00Z',
-    type: 'milestone',
-    title: 'Project Atlas kickoff',
-    description: 'Formal kickoff of the developer tooling revamp initiative. All four workstreams aligned on Q1 goals.',
-    workstreamId: 'ws-platform',
-    comments: [
-      { id: 'c10', author: 'Sarah Kim', content: 'Excited to get this started. Let\'s build something great.', timestamp: '2026-01-28T12:00:00Z' },
-    ],
-  },
-];
-
-// ── Decisions ────────────────────────────────────────────
-
-export const decisions: Decision[] = [
-  {
-    id: 'dec-1',
-    title: 'Adopt GraphQL subscriptions for real-time updates',
-    status: 'decided',
-    decision: 'Use GraphQL subscriptions over native WebSockets for all real-time data flows in Atlas.',
-    rationale: 'GraphQL subscriptions integrate seamlessly with our existing query layer, reduce boilerplate, and allow us to leverage the same authorization model. WebSockets would require a separate auth system and custom message protocols.',
-    alternatives: ['Raw WebSockets with custom protocol', 'Server-Sent Events (SSE)', 'Long polling'],
-    decisionMakers: ['Alex Chen', 'Sarah Kim'],
-    relatedWorkstreamIds: ['ws-platform', 'ws-data'],
-    comments: [
-      { id: 'dc1', author: 'James Liu', content: 'This aligns well with our streaming pipeline architecture.', timestamp: '2026-02-22T11:00:00Z' },
-      { id: 'dc2', author: 'Maria Garcia', content: 'Will mobile SDK support this natively or do we need a wrapper?', timestamp: '2026-02-22T12:00:00Z' },
-      { id: 'dc3', author: 'Alex Chen', content: 'Native support in the SDK. We\'ll ship a thin client library.', timestamp: '2026-02-22T13:00:00Z' },
-    ],
-    createdAt: '2026-02-22T10:00:00Z',
-  },
-  {
-    id: 'dec-2',
-    title: 'Modular type scale for Design System',
-    status: 'decided',
-    decision: 'Adopt a 7-step modular type scale: 11/13/15/17/20/24/32px.',
-    rationale: 'Provides sufficient differentiation for all UI contexts (captions through page titles) while maintaining visual harmony. Based on audit of existing usage across 47 components.',
-    alternatives: ['8-step scale with 10px base', 'Fluid typography with clamp()'],
-    decisionMakers: ['Priya Patel', 'Sarah Kim'],
-    relatedWorkstreamIds: ['ws-design'],
-    comments: [
-      { id: 'dc4', author: 'Alex Chen', content: 'Works well with our spacing tokens. Approved from platform side.', timestamp: '2026-02-10T10:00:00Z' },
-    ],
-    createdAt: '2026-02-10T09:00:00Z',
-  },
-  {
-    id: 'dec-3',
-    title: 'Mobile SDK minimum OS versions',
-    status: 'discussing',
-    decision: 'Proposed: iOS 17+ and Android 12+',
-    rationale: 'These versions cover 94% of our user base while allowing us to use modern APIs without excessive polyfills.',
-    alternatives: ['iOS 16+ / Android 11+ (wider support)', 'iOS 18+ / Android 13+ (latest only)'],
-    decisionMakers: ['Maria Garcia', 'Sarah Kim'],
-    relatedWorkstreamIds: ['ws-mobile'],
-    comments: [
-      { id: 'dc5', author: 'Sarah Kim', content: 'What percentage of users would we lose with iOS 18+?', timestamp: '2026-02-20T10:00:00Z' },
-      { id: 'dc6', author: 'Maria Garcia', content: 'About 18%. Too aggressive for a v1 launch.', timestamp: '2026-02-20T11:00:00Z' },
-    ],
-    createdAt: '2026-02-19T14:00:00Z',
-  },
-  {
-    id: 'dec-4',
-    title: 'Data retention policy for developer metrics',
-    status: 'proposed',
-    decision: 'Retain raw event data for 90 days, aggregated data indefinitely.',
-    rationale: 'Balances storage costs with the need for historical trend analysis. Aggregated data is sufficient for most reporting needs beyond 90 days.',
-    alternatives: ['30-day raw / 1-year aggregated', '180-day raw / indefinite aggregated'],
-    decisionMakers: ['James Liu', 'Sarah Kim'],
-    relatedWorkstreamIds: ['ws-data'],
-    comments: [],
-    createdAt: '2026-02-24T09:00:00Z',
-  },
-  {
-    id: 'dec-5',
-    title: 'Component library packaging strategy',
-    status: 'revisited',
-    decision: 'Originally: monorepo with single package. Now reconsidering tree-shakeable individual packages.',
-    rationale: 'Initial monorepo approach led to 340KB bundle for consumers only using a few components. Individual packages would allow better tree-shaking.',
-    alternatives: ['Single package with barrel exports', 'Individual packages per component', 'Single package with subpath exports'],
-    decisionMakers: ['Priya Patel', 'Alex Chen'],
-    relatedWorkstreamIds: ['ws-design', 'ws-platform'],
-    comments: [
-      { id: 'dc7', author: 'Alex Chen', content: 'Subpath exports might give us the best of both worlds.', timestamp: '2026-02-21T16:00:00Z' },
-      { id: 'dc8', author: 'Priya Patel', content: 'Agreed. Let me prototype that approach this week.', timestamp: '2026-02-21T17:00:00Z' },
-    ],
-    createdAt: '2026-02-05T10:00:00Z',
-  },
-  {
-    id: 'dec-6',
-    title: 'API versioning strategy',
-    status: 'decided',
-    decision: 'Use URL-based versioning (/v3/) with a 6-month deprecation window for old versions.',
-    rationale: 'URL-based versioning is explicit, easy to route, and well-understood by consumers. Header-based versioning is harder to test and debug.',
-    alternatives: ['Header-based versioning', 'Query parameter versioning', 'Content negotiation'],
-    decisionMakers: ['Alex Chen', 'Sarah Kim'],
-    relatedWorkstreamIds: ['ws-platform'],
-    comments: [],
-    createdAt: '2026-02-01T10:00:00Z',
-  },
-];
-
-// ── Goals ────────────────────────────────────────────────
-
-export const goals: Goal[] = [
-  { id: 'goal-1', name: 'API Migration', target: 47, current: 47, unit: 'endpoints', trend: 'up' },
-  { id: 'goal-2', name: 'Mobile Crash Rate', target: 0.5, current: 0.8, unit: '%', trend: 'down' },
-  { id: 'goal-3', name: 'Pipeline Throughput', target: 1000000, current: 500000, unit: 'events/sec', trend: 'up' },
-  { id: 'goal-4', name: 'Component Migration', target: 47, current: 0, unit: 'components', trend: 'flat' },
-  { id: 'goal-5', name: 'Batch Job Migration', target: 100, current: 80, unit: '%', trend: 'up' },
-  { id: 'goal-6', name: 'Test Coverage', target: 90, current: 72, unit: '%', trend: 'up' },
-  { id: 'goal-7', name: 'P99 Latency', target: 100, current: 85, unit: 'ms', trend: 'down' },
-  { id: 'goal-8', name: 'Developer NPS', target: 50, current: 34, unit: 'score', trend: 'up' },
-];
-
-// ── Program Milestones ───────────────────────────────────
-
-export const programMilestones: ProgramMilestone[] = [
-  { id: 'pm-1', title: 'Project Atlas Kickoff', targetDate: '2026-01-28', status: 'completed' },
-  { id: 'pm-2', title: 'Beta Launch', targetDate: '2026-03-15', status: 'upcoming' },
-  { id: 'pm-3', title: 'GA Release', targetDate: '2026-04-30', status: 'upcoming' },
-];
-
-// ── Team Members ─────────────────────────────────────────
-
-export const teamMembers: TeamMember[] = [
-  { id: 'u1', name: 'Sarah Kim', role: 'program-lead' },
-  { id: 'u2', name: 'Alex Chen', role: 'workstream-lead', workstreamId: 'ws-platform' },
-  { id: 'u3', name: 'Maria Garcia', role: 'workstream-lead', workstreamId: 'ws-mobile' },
-  { id: 'u4', name: 'James Liu', role: 'workstream-lead', workstreamId: 'ws-data' },
-  { id: 'u5', name: 'Priya Patel', role: 'workstream-lead', workstreamId: 'ws-design' },
-  { id: 'u6', name: 'David Park', role: 'stakeholder' },
-  { id: 'u7', name: 'Lisa Wang', role: 'stakeholder' },
-  { id: 'u8', name: 'Omar Hassan', role: 'stakeholder' },
-];
-
-// ── Dependencies ─────────────────────────────────────────
-
-export const workstreamDependencies: WorkstreamDependency[] = [
-  { fromId: 'ws-mobile', toId: 'ws-platform' },
-  { fromId: 'ws-design', toId: 'ws-platform' },
-];
-
-// ── Program Config ───────────────────────────────────────
-
-export const programConfig: ProgramConfig = {
-  id: 'prog-atlas',
-  name: 'Project Atlas',
-  privacy: 'team-only',
-  archiveShareable: true,
-};
-
-// ── Workstream Configs ───────────────────────────────────
-
+// ===== Workstream Configs =====
 export const workstreamConfigs: WorkstreamConfig[] = [
   {
     workstreamId: 'ws-platform',
-    dataSources: [dataSources[0], dataSources[1], dataSources[2]],
+    dataSources: [dataSources[0], dataSources[1]],
     writingStyle: 'concise',
     defaultPrivacy: 'team-only',
     notifications: {
-      gchat: { enabled: true, channel: '#atlas-platform' },
-      email: { enabled: true, address: 'platform-team@company.com' },
+      gchat: { enabled: true, channel: '#platform-updates' },
+      email: { enabled: false, address: '' },
       cadence: 'weekly',
     },
   },
   {
     workstreamId: 'ws-mobile',
-    dataSources: [dataSources[3]],
+    dataSources: [dataSources[2], dataSources[3]],
     writingStyle: 'detailed',
-    defaultPrivacy: 'team-only',
+    defaultPrivacy: 'public',
     notifications: {
-      gchat: { enabled: true, channel: '#atlas-mobile' },
-      email: { enabled: false, address: '' },
+      gchat: { enabled: true, channel: '#mobile-updates' },
+      email: { enabled: true, address: 'mobile-team@company.com' },
       cadence: 'weekly',
     },
   },
@@ -520,8 +134,8 @@ export const workstreamConfigs: WorkstreamConfig[] = [
     writingStyle: 'bullet-points',
     defaultPrivacy: 'private',
     notifications: {
-      gchat: { enabled: true, channel: '#atlas-data' },
-      email: { enabled: true, address: 'data-team@company.com' },
+      gchat: { enabled: true, channel: '#data-pipeline' },
+      email: { enabled: false, address: '' },
       cadence: 'biweekly',
     },
   },
@@ -531,18 +145,473 @@ export const workstreamConfigs: WorkstreamConfig[] = [
     writingStyle: 'concise',
     defaultPrivacy: 'public',
     notifications: {
-      gchat: { enabled: true, channel: '#atlas-design' },
-      email: { enabled: false, address: '' },
+      gchat: { enabled: false, channel: '' },
+      email: { enabled: true, address: 'design-leads@company.com' },
       cadence: 'weekly',
     },
   },
 ];
 
-// ── Distribution Channels ────────────────────────────────
+// ===== Updates =====
+export const updates: Update[] = [
+  {
+    id: 'upd-1',
+    workstreamId: 'ws-platform',
+    content: 'API v3 migration completed for 80% of endpoints. Performance benchmarks show 2x improvement in response times. Remaining endpoints scheduled for next sprint.',
+    status: 'published',
+    createdAt: '2026-02-24T16:00:00Z',
+    syncWindow: { from: '2026-02-17', to: '2026-02-24' },
+    sourceIds: ['ds-1', 'ds-2'],
+    author: 'Alex Chen',
+  },
+  {
+    id: 'upd-2',
+    workstreamId: 'ws-mobile',
+    content: 'React Native migration is 60% complete but encountering performance issues with the new navigation stack. Investigating alternative approaches.',
+    status: 'published',
+    createdAt: '2026-02-24T14:00:00Z',
+    syncWindow: { from: '2026-02-17', to: '2026-02-24' },
+    sourceIds: ['ds-3', 'ds-4'],
+    author: 'Jordan Rivera',
+  },
+  {
+    id: 'upd-3',
+    workstreamId: 'ws-data',
+    content: 'New streaming pipeline deployed to staging. Processing 10M events/day with 99.9% reliability. Load testing begins next week.',
+    status: 'published',
+    createdAt: '2026-02-23T11:00:00Z',
+    syncWindow: { from: '2026-02-17', to: '2026-02-23' },
+    sourceIds: ['ds-5'],
+    author: 'Priya Patel',
+  },
+  {
+    id: 'upd-4',
+    workstreamId: 'ws-design',
+    content: 'Component audit revealed 47 duplicate components across codebases. Consolidation plan drafted. Token system finalized but implementation blocked on platform API changes.',
+    status: 'published',
+    createdAt: '2026-02-24T09:00:00Z',
+    syncWindow: { from: '2026-02-17', to: '2026-02-24' },
+    sourceIds: ['ds-6'],
+    author: 'Marcus Thompson',
+  },
+  {
+    id: 'upd-5',
+    workstreamId: 'ws-platform',
+    content: 'Authentication service migrated to new SSO provider. Zero downtime deployment achieved. Rollback plan tested successfully.',
+    status: 'published',
+    createdAt: '2026-02-17T16:00:00Z',
+    syncWindow: { from: '2026-02-10', to: '2026-02-17' },
+    sourceIds: ['ds-1'],
+    author: 'Alex Chen',
+  },
+  {
+    id: 'upd-6',
+    workstreamId: 'ws-mobile',
+    content: 'iOS app crash rate reduced from 2.1% to 0.8%. Android build pipeline optimized — CI/CD times reduced by 40%.',
+    status: 'published',
+    createdAt: '2026-02-17T14:00:00Z',
+    syncWindow: { from: '2026-02-10', to: '2026-02-17' },
+    sourceIds: ['ds-4'],
+    author: 'Jordan Rivera',
+  },
+  {
+    id: 'upd-7',
+    workstreamId: 'ws-data',
+    content: 'Schema registry v2 deployed. Backward compatibility validated across all consumers. Documentation updated.',
+    status: 'draft',
+    createdAt: '2026-02-25T10:00:00Z',
+    syncWindow: { from: '2026-02-24', to: '2026-02-25' },
+    sourceIds: ['ds-5'],
+    author: 'Priya Patel',
+  },
+  {
+    id: 'upd-8',
+    workstreamId: 'ws-design',
+    content: 'Figma-to-code pipeline prototype completed. Generating 85% accurate React components from design files.',
+    status: 'review',
+    createdAt: '2026-02-25T08:00:00Z',
+    syncWindow: { from: '2026-02-24', to: '2026-02-25' },
+    sourceIds: ['ds-6'],
+    author: 'Marcus Thompson',
+  },
+];
 
+// ===== Program Updates =====
+export const programUpdates: ProgramUpdate[] = [
+  {
+    id: 'pu-1',
+    includedUpdateIds: ['upd-1', 'upd-2', 'upd-3', 'upd-4'],
+    content: 'Project Atlas made significant progress this week. Platform API migration is on track with 80% completion. Mobile is encountering some performance challenges but the team is actively investigating solutions. Data Pipeline achieved a major milestone with 99.9% reliability in staging. Design System consolidation plan is ready but blocked on platform changes.',
+    status: 'published',
+    createdAt: '2026-02-24T17:00:00Z',
+    distributionChannels: ['#project-atlas', 'atlas-stakeholders@company.com'],
+  },
+  {
+    id: 'pu-2',
+    includedUpdateIds: ['upd-5', 'upd-6'],
+    content: 'Good week for Project Atlas. Platform successfully migrated auth with zero downtime. Mobile app stability improved significantly with crash rate down to 0.8%. Teams are well-positioned for the upcoming beta milestone.',
+    status: 'published',
+    createdAt: '2026-02-17T17:00:00Z',
+    distributionChannels: ['#project-atlas', 'atlas-stakeholders@company.com'],
+  },
+  {
+    id: 'pu-3',
+    includedUpdateIds: [],
+    content: 'Project Atlas kick-off complete. All four workstreams have leads assigned and initial data sources connected. First milestone: Beta Launch targeted for March 15.',
+    status: 'published',
+    createdAt: '2026-01-06T17:00:00Z',
+    distributionChannels: ['#project-atlas'],
+  },
+];
+
+// ===== Timeline Events =====
+export const timelineEvents: TimelineEvent[] = [
+  {
+    id: 'ev-1',
+    date: '2026-02-25T10:00:00Z',
+    type: 'blocker',
+    title: 'Design System blocked on Platform API',
+    description: 'Token system implementation requires the new theming API from Platform, which is still in progress.',
+    workstreamId: 'ws-design',
+    comments: [
+      { id: 'c-1', author: 'Marcus Thompson', content: 'Need the theming endpoint by end of week to stay on track.', timestamp: '2026-02-25T10:30:00Z' },
+      { id: 'c-2', author: 'Alex Chen', content: 'Working on it — should have the endpoint ready by Thursday.', timestamp: '2026-02-25T11:00:00Z' },
+    ],
+  },
+  {
+    id: 'ev-2',
+    date: '2026-02-24T14:00:00Z',
+    type: 'risk',
+    title: 'Mobile navigation performance issues',
+    description: 'React Native navigation stack showing 300ms delay on older devices. May impact beta launch timeline.',
+    workstreamId: 'ws-mobile',
+    comments: [
+      { id: 'c-3', author: 'Jordan Rivera', content: 'Exploring native navigation module as fallback.', timestamp: '2026-02-24T15:00:00Z' },
+    ],
+  },
+  {
+    id: 'ev-3',
+    date: '2026-02-23T16:00:00Z',
+    type: 'milestone',
+    title: 'Streaming pipeline deployed to staging',
+    description: 'New event processing pipeline handles 10M events/day with 99.9% reliability.',
+    workstreamId: 'ws-data',
+    comments: [],
+  },
+  {
+    id: 'ev-4',
+    date: '2026-02-21T09:00:00Z',
+    type: 'decision',
+    title: 'Adopted GraphQL for new API endpoints',
+    description: 'Team decided to use GraphQL for all new Platform API endpoints, with REST maintained for legacy compatibility.',
+    workstreamId: 'ws-platform',
+    comments: [
+      { id: 'c-4', author: 'Sarah Kim', content: 'Good call — this aligns with our long-term API strategy.', timestamp: '2026-02-21T10:00:00Z' },
+    ],
+  },
+  {
+    id: 'ev-5',
+    date: '2026-02-19T11:00:00Z',
+    type: 'milestone',
+    title: 'API v3 migration reaches 80%',
+    description: '80% of endpoints successfully migrated with 2x performance improvement measured.',
+    workstreamId: 'ws-platform',
+    comments: [],
+  },
+  {
+    id: 'ev-6',
+    date: '2026-02-17T10:00:00Z',
+    type: 'milestone',
+    title: 'SSO migration completed',
+    description: 'Authentication service migrated to new SSO provider with zero downtime.',
+    workstreamId: 'ws-platform',
+    comments: [
+      { id: 'c-5', author: 'Alex Chen', content: 'Rollback plan tested and verified.', timestamp: '2026-02-17T11:00:00Z' },
+    ],
+  },
+  {
+    id: 'ev-7',
+    date: '2026-02-14T14:00:00Z',
+    type: 'risk',
+    title: 'Component duplication across codebases',
+    description: '47 duplicate components found across 3 codebases. Consolidation will take longer than originally estimated.',
+    workstreamId: 'ws-design',
+    comments: [
+      { id: 'c-6', author: 'Marcus Thompson', content: 'Drafted a consolidation priority list based on usage frequency.', timestamp: '2026-02-14T15:00:00Z' },
+      { id: 'c-7', author: 'Sarah Kim', content: 'Let\'s discuss priorities in the next program sync.', timestamp: '2026-02-14T16:00:00Z' },
+    ],
+  },
+  {
+    id: 'ev-8',
+    date: '2026-02-12T09:00:00Z',
+    type: 'blocker',
+    title: 'Data pipeline schema incompatibility',
+    description: 'Legacy schema format causing 15% data loss during migration. Requires schema registry update.',
+    workstreamId: 'ws-data',
+    comments: [
+      { id: 'c-8', author: 'Priya Patel', content: 'Schema registry v2 will fix this — deploying this week.', timestamp: '2026-02-12T10:00:00Z' },
+    ],
+  },
+  {
+    id: 'ev-9',
+    date: '2026-02-10T11:00:00Z',
+    type: 'milestone',
+    title: 'iOS crash rate reduced to 0.8%',
+    description: 'Crash rate down from 2.1% after memory leak fixes and null pointer guards.',
+    workstreamId: 'ws-mobile',
+    comments: [],
+  },
+  {
+    id: 'ev-10',
+    date: '2026-02-05T14:00:00Z',
+    type: 'decision',
+    title: 'React Native over Flutter for mobile',
+    description: 'Team decided to continue with React Native after evaluating Flutter prototype. Existing codebase and team expertise were decisive factors.',
+    workstreamId: 'ws-mobile',
+    comments: [
+      { id: 'c-9', author: 'Jordan Rivera', content: 'Flutter prototype showed promise but migration cost was too high.', timestamp: '2026-02-05T15:00:00Z' },
+    ],
+  },
+  {
+    id: 'ev-11',
+    date: '2026-01-28T10:00:00Z',
+    type: 'milestone',
+    title: 'Project Atlas kick-off',
+    description: 'All four workstreams launched with leads assigned and initial planning complete.',
+    workstreamId: 'ws-platform',
+    comments: [],
+  },
+  {
+    id: 'ev-12',
+    date: '2026-01-15T09:00:00Z',
+    type: 'decision',
+    title: 'Microservices architecture approved',
+    description: 'Architecture review board approved the move from monolith to microservices for the platform layer.',
+    workstreamId: 'ws-platform',
+    comments: [
+      { id: 'c-10', author: 'Alex Chen', content: 'Phase 1 will extract auth and user services.', timestamp: '2026-01-15T10:00:00Z' },
+      { id: 'c-11', author: 'Sarah Kim', content: 'Align with the API v3 migration timeline.', timestamp: '2026-01-15T11:00:00Z' },
+    ],
+  },
+];
+
+// ===== Decisions =====
+export const decisions: Decision[] = [
+  {
+    id: 'dec-1',
+    title: 'Adopt GraphQL for new API endpoints',
+    status: 'decided',
+    decision: 'All new Platform API endpoints will use GraphQL. REST endpoints will be maintained for backward compatibility.',
+    rationale: 'GraphQL provides better client-side flexibility, reduces over-fetching, and aligns with our mobile-first strategy.',
+    alternatives: ['Continue with REST-only', 'gRPC for internal services + REST for external', 'GraphQL federation with Apollo'],
+    decisionMakers: ['Alex Chen', 'Sarah Kim'],
+    relatedWorkstreamIds: ['ws-platform', 'ws-mobile'],
+    comments: [
+      { id: 'dc-1', author: 'Jordan Rivera', content: 'This will simplify our mobile data layer significantly.', timestamp: '2026-02-21T12:00:00Z' },
+      { id: 'dc-2', author: 'Priya Patel', content: 'Data pipeline will need adapter updates for the new query patterns.', timestamp: '2026-02-21T14:00:00Z' },
+    ],
+    createdAt: '2026-02-21T09:00:00Z',
+  },
+  {
+    id: 'dec-2',
+    title: 'React Native over Flutter for mobile',
+    status: 'decided',
+    decision: 'Continue mobile development with React Native rather than migrating to Flutter.',
+    rationale: 'Team has 3 years of React Native expertise. Migration cost estimated at 4 months. Flutter prototype did not show sufficient performance advantage.',
+    alternatives: ['Migrate to Flutter', 'Native iOS + Android', 'Kotlin Multiplatform'],
+    decisionMakers: ['Jordan Rivera', 'Sarah Kim'],
+    relatedWorkstreamIds: ['ws-mobile'],
+    comments: [
+      { id: 'dc-3', author: 'Alex Chen', content: 'Agree — code sharing with web through React is a big advantage.', timestamp: '2026-02-05T16:00:00Z' },
+    ],
+    createdAt: '2026-02-05T14:00:00Z',
+  },
+  {
+    id: 'dec-3',
+    title: 'Microservices architecture for Platform',
+    status: 'decided',
+    decision: 'Migrate from monolith to microservices architecture, starting with auth and user services.',
+    rationale: 'Current monolith has scaling bottlenecks. Microservices will allow independent deployment and scaling of critical services.',
+    alternatives: ['Modular monolith', 'Serverless functions', 'Event-driven architecture'],
+    decisionMakers: ['Alex Chen', 'Sarah Kim'],
+    relatedWorkstreamIds: ['ws-platform', 'ws-data'],
+    comments: [],
+    createdAt: '2026-01-15T09:00:00Z',
+  },
+  {
+    id: 'dec-4',
+    title: 'Design token format standardization',
+    status: 'discussing',
+    decision: '',
+    rationale: 'Need a single source of truth for design tokens that works across web, iOS, and Android.',
+    alternatives: ['Style Dictionary', 'Figma Tokens plugin + custom transform', 'Custom JSON schema'],
+    decisionMakers: ['Marcus Thompson', 'Alex Chen'],
+    relatedWorkstreamIds: ['ws-design', 'ws-platform', 'ws-mobile'],
+    comments: [
+      { id: 'dc-4', author: 'Marcus Thompson', content: 'Style Dictionary has the broadest platform support.', timestamp: '2026-02-20T10:00:00Z' },
+      { id: 'dc-5', author: 'Jordan Rivera', content: 'We need native iOS support — Style Dictionary handles this well.', timestamp: '2026-02-20T11:00:00Z' },
+      { id: 'dc-6', author: 'Alex Chen', content: 'Let\'s schedule a 30-min review to finalize by end of week.', timestamp: '2026-02-22T09:00:00Z' },
+    ],
+    createdAt: '2026-02-18T10:00:00Z',
+  },
+  {
+    id: 'dec-5',
+    title: 'Data pipeline batch vs streaming processing',
+    status: 'proposed',
+    decision: '',
+    rationale: 'Current batch processing has 6-hour latency. Stakeholders requesting near-real-time analytics.',
+    alternatives: ['Apache Kafka Streams', 'Apache Flink', 'AWS Kinesis', 'Hybrid batch + streaming'],
+    decisionMakers: ['Priya Patel', 'Sarah Kim'],
+    relatedWorkstreamIds: ['ws-data'],
+    comments: [
+      { id: 'dc-7', author: 'Priya Patel', content: 'Kafka Streams integrates best with our existing infrastructure.', timestamp: '2026-02-24T10:00:00Z' },
+    ],
+    createdAt: '2026-02-23T09:00:00Z',
+  },
+  {
+    id: 'dec-6',
+    title: 'Beta launch scope definition',
+    status: 'revisited',
+    decision: 'Originally planned full feature parity. Now scoping to core workflows only due to mobile performance issues.',
+    rationale: 'Mobile navigation issues will delay full feature set. Core workflows cover 80% of user needs.',
+    alternatives: ['Delay beta by 2 weeks', 'Launch without mobile', 'Partial feature set with mobile'],
+    decisionMakers: ['Sarah Kim', 'Jordan Rivera', 'Alex Chen'],
+    relatedWorkstreamIds: ['ws-platform', 'ws-mobile'],
+    comments: [
+      { id: 'dc-8', author: 'Sarah Kim', content: 'Let\'s revisit after Jordan\'s investigation of native navigation.', timestamp: '2026-02-25T09:00:00Z' },
+    ],
+    createdAt: '2026-02-15T14:00:00Z',
+  },
+];
+
+// ===== Goals =====
+export const goals: Goal[] = [
+  {
+    id: 'g-1',
+    name: 'API Migration',
+    target: 100,
+    current: 80,
+    unit: '%',
+    trend: 'up',
+    workstreamIds: ['ws-platform'],
+  },
+  {
+    id: 'g-2',
+    name: 'Mobile Crash Rate',
+    target: 0.5,
+    current: 0.8,
+    unit: '%',
+    trend: 'up',
+    workstreamIds: ['ws-mobile'],
+  },
+  {
+    id: 'g-3',
+    name: 'Pipeline Reliability',
+    target: 99.99,
+    current: 99.9,
+    unit: '%',
+    trend: 'up',
+    workstreamIds: ['ws-data'],
+  },
+  {
+    id: 'g-4',
+    name: 'Component Consolidation',
+    target: 47,
+    current: 12,
+    unit: 'components',
+    trend: 'flat',
+    workstreamIds: ['ws-design'],
+  },
+  {
+    id: 'g-5',
+    name: 'Test Coverage',
+    target: 90,
+    current: 72,
+    unit: '%',
+    trend: 'up',
+    workstreamIds: ['ws-platform', 'ws-mobile'],
+  },
+  {
+    id: 'g-6',
+    name: 'P95 Latency',
+    target: 100,
+    current: 145,
+    unit: 'ms',
+    trend: 'up',
+    workstreamIds: ['ws-platform', 'ws-data'],
+  },
+  {
+    id: 'g-7',
+    name: 'Documentation Coverage',
+    target: 100,
+    current: 65,
+    unit: '%',
+    trend: 'flat',
+    workstreamIds: ['ws-platform', 'ws-design'],
+  },
+  {
+    id: 'g-8',
+    name: 'CI/CD Pipeline Speed',
+    target: 10,
+    current: 14,
+    unit: 'min',
+    trend: 'up',
+    workstreamIds: ['ws-mobile'],
+  },
+];
+
+// ===== Program Milestones =====
+export const programMilestones: ProgramMilestone[] = [
+  {
+    id: 'pm-1',
+    title: 'Beta Launch',
+    targetDate: '2026-03-15',
+    status: 'upcoming',
+  },
+  {
+    id: 'pm-2',
+    title: 'Architecture Review Complete',
+    targetDate: '2026-01-31',
+    status: 'completed',
+  },
+  {
+    id: 'pm-3',
+    title: 'GA Release',
+    targetDate: '2026-04-30',
+    status: 'upcoming',
+  },
+];
+
+// ===== Team Members =====
+export const teamMembers: TeamMember[] = [
+  { id: 'u1', name: 'Sarah Kim', role: 'program-lead' },
+  { id: 'u2', name: 'Alex Chen', role: 'workstream-lead', workstreamId: 'ws-platform' },
+  { id: 'u3', name: 'Jordan Rivera', role: 'workstream-lead', workstreamId: 'ws-mobile' },
+  { id: 'u4', name: 'Priya Patel', role: 'workstream-lead', workstreamId: 'ws-data' },
+  { id: 'u5', name: 'Marcus Thompson', role: 'workstream-lead', workstreamId: 'ws-design' },
+  { id: 'u6', name: 'Emily Watson', role: 'stakeholder' },
+  { id: 'u7', name: 'David Park', role: 'stakeholder' },
+  { id: 'u8', name: 'Lisa Chang', role: 'stakeholder' },
+];
+
+// ===== Workstream Dependencies =====
+export const workstreamDependencies: WorkstreamDependency[] = [
+  { fromId: 'ws-platform', toId: 'ws-mobile' },    // Mobile depends on Platform
+  { fromId: 'ws-platform', toId: 'ws-design' },     // Design System depends on Platform API
+];
+
+// ===== Program Config =====
+export const programConfig: ProgramConfig = {
+  id: 'prog-atlas',
+  name: 'Project Atlas',
+  privacy: 'team-only',
+  archiveShareable: true,
+};
+
+// ===== Distribution Channels =====
 export const distributionChannels: DistributionChannel[] = [
-  { id: 'ch-1', type: 'gchat', name: '#atlas-updates', enabled: true },
-  { id: 'ch-2', type: 'email', name: 'atlas-team@company.com', enabled: true },
-  { id: 'ch-3', type: 'gchat', name: '#eng-leadership', enabled: false },
+  { id: 'ch-1', type: 'gchat', name: '#project-atlas', enabled: true },
+  { id: 'ch-2', type: 'gchat', name: '#atlas-engineering', enabled: true },
+  { id: 'ch-3', type: 'email', name: 'atlas-stakeholders@company.com', enabled: true },
   { id: 'ch-4', type: 'email', name: 'eng-all@company.com', enabled: false },
 ];
