@@ -95,3 +95,48 @@ export interface Notification {
   read: boolean;
   workstreamId?: string;
 }
+
+export interface WorkstreamDependency {
+  fromId: string;
+  toId: string;
+}
+
+export interface ProgramMilestone {
+  id: string;
+  title: string;
+  targetDate: string;
+  status: 'upcoming' | 'completed' | 'missed';
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: UserRole | 'stakeholder';
+  workstreamId?: string;
+}
+
+export interface ProgramConfig {
+  id: string;
+  name: string;
+  privacy: 'public' | 'team-only';
+  archiveShareable: boolean;
+}
+
+export interface WorkstreamConfig {
+  workstreamId: string;
+  dataSources: DataSource[];
+  writingStyle: WritingStyle;
+  defaultPrivacy: DataSourcePrivacy;
+  notifications: {
+    gchat: { enabled: boolean; channel: string };
+    email: { enabled: boolean; address: string };
+    cadence: Cadence;
+  };
+}
+
+export interface DistributionChannel {
+  id: string;
+  type: 'gchat' | 'email';
+  name: string;
+  enabled: boolean;
+}
