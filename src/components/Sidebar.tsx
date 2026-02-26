@@ -26,6 +26,7 @@ export function Sidebar() {
 
   return (
     <aside
+      aria-label="Main navigation"
       style={{
         position: 'fixed',
         top: 0,
@@ -48,7 +49,7 @@ export function Sidebar() {
         </span>
       </div>
 
-      <nav style={{ flex: 1, padding: 'var(--space-sm)' }}>
+      <nav aria-label="Main navigation" style={{ flex: 1, padding: 'var(--space-sm)' }}>
         {navItems.map((item) => {
           if (item.requiredRole && currentUser.role !== item.requiredRole) return null;
           const Icon = item.icon;
@@ -79,9 +80,14 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div style={{ padding: 'var(--space-md)', borderTop: '1px solid var(--color-border-subtle)', position: 'relative' }}>
+      <div
+        style={{ padding: 'var(--space-md)', borderTop: '1px solid var(--color-border-subtle)', position: 'relative' }}
+        onKeyDown={(e) => { if (e.key === 'Escape') setUserMenuOpen(false); }}
+      >
         <button
           onClick={() => setUserMenuOpen(!userMenuOpen)}
+          aria-expanded={userMenuOpen}
+          aria-label={`Switch persona, current: ${currentUser.name}`}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -109,8 +115,9 @@ export function Sidebar() {
 
         {userMenuOpen && (
           <div
+            role="menu"
+            aria-label="User personas"
             style={{
-              position: 'absolute',
               bottom: '100%',
               left: 'var(--space-sm)',
               right: 'var(--space-sm)',
@@ -129,6 +136,7 @@ export function Sidebar() {
             {users.map((user: MockUser) => (
               <button
                 key={user.id}
+                role="menuitem"
                 onClick={() => { setCurrentUser(user); setUserMenuOpen(false); }}
                 style={{
                   display: 'flex',
