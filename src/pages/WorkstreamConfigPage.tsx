@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Sparkles, RotateCcw } from 'lucide-react';
 import { Card, Button, Modal, Input, Select, Toggle, Stack, Badge } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
@@ -7,7 +7,9 @@ import { DataSourceIcon } from '../components/DataSourceIcon';
 import { SyncStatusIndicator } from '../components/SyncStatusIndicator';
 import { TimeAgo } from '../components/TimeAgo';
 import { useCurrentUser } from '../hooks/useCurrentUser';
+import { useAppData } from '../hooks/useAppData';
 import { workstreams, workstreamConfigs } from '../data/mockData';
+import { mockGenerations } from '../data/mockGenerations';
 import {
   Workstream,
   WorkstreamConfig,
@@ -16,6 +18,7 @@ import {
   WritingStyle,
   DataSourcePrivacy,
   Cadence,
+  UpdateStatus,
 } from '../types';
 
 export default function WorkstreamConfigPage() {
@@ -86,7 +89,7 @@ export default function WorkstreamConfigPage() {
         {/* Right panel -- config or read-only */}
         <div>
           {isOwner ? (
-            <OwnerConfigPanel ws={selectedWs} />
+            <OwnerConfigPanel key={selectedWs.id} ws={selectedWs} />
           ) : (
             <ReadOnlyCard ws={selectedWs} />
           )}
@@ -96,9 +99,42 @@ export default function WorkstreamConfigPage() {
   );
 }
 
+// -- Shimmer bars for loading state ----------------------------------------
+
+function ShimmerBars() {
+  return (
+    <Stack gap="sm">
+      {[100, 95, 85, 60].map((width, i) => (
+        <div
+          key={i}
+          style={{
+            height: 14,
+            width: `${width}%`,
+            borderRadius: 'var(--radius-sm)',
+            background: 'linear-gradient(90deg, var(--color-bg-tertiary) 25%, var(--color-bg-secondary) 50%, var(--color-bg-tertiary) 75%)',
+            backgroundSize: '200% 100%',
+            animation: 'shimmer 1.5s infinite',
+          }}
+        />
+      ))}
+      <style>{`@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`}</style>
+    </Stack>
+  );
+}
+
+// -- Status badge variant helper -------------------------------------------
+
+function statusVariant(status: UpdateStatus): 'default' | 'warning' | 'success' {
+  if (status === 'draft') return 'default';
+  if (status === 'review') return 'warning';
+  return 'success';
+}
+
 // -- Owner Config --------------------------------------------------------
 
 function OwnerConfigPanel({ ws }: { ws: Workstream }) {
+  const { currentUser } = useCurrentUser();
+  const { updates, addUpdate, updateUpdate } = useAppData();
   const wsConfig = workstreamConfigs.find((c) => c.workstreamId === ws.id);
   const [config, setConfig] = useState<WorkstreamConfig>(
     wsConfig || {
@@ -115,8 +151,190 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
   );
   const [showAddSource, setShowAddSource] = useState(false);
 
+  // -- Generate Update state
+  const [generating, setGenerating] = useState(false);
+  const [generatedContent, setGeneratedContent] = useState('');
+  const [currentUpdateId, setCurrentUpdateId] = useState<string | null>(null);
+
+  const currentUpdate = currentUpdateId
+    ? updates.find((u) => u.id === currentUpdateId)
+    : null;
+
+  const handleGenerate = () => {
+    setGenerating(true);
+    setGeneratedContent('');
+    setCurrentUpdateId(null);
+    setTimeout(() => {
+      const content = mockGenerations[ws.id] || 'No generation template available for this workstream.';
+      setGeneratedContent(content);
+      setGenerating(false);
+
+      const newId = `upd-gen-${Date.now()}`;
+      const now = new Date();
+      const weekAgo = new Date(now.getTime() - 7 * 86400000);
+      addUpdate({
+        id: newId,
+        workstreamId: ws.id,
+        content,
+        status: 'draft',
+        createdAt: now.toISOString(),
+        syncWindow: {
+          from: weekAgo.toISOString().slice(0, 10),
+          to: now.toISOString().slice(0, 10),
+        },
+        sourceIds: config.dataSources.map((ds) => ds.id),
+        author: currentUser.name,
+      });
+      setCurrentUpdateId(newId);
+    }, 2000);
+  };
+
+  const handleStatusChange = (newStatus: UpdateStatus) => {
+    if (!currentUpdateId) return;
+    updateUpdate(currentUpdateId, { status: newStatus });
+    if (generatedContent) {
+      updateUpdate(currentUpdateId, { content: generatedContent, status: newStatus });
+    }
+  };
+
+  // Recent updates for this workstream
+  const recentUpdates = updates
+    .filter((u) => u.workstreamId === ws.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 3);
+
   return (
     <Stack gap="xl">
+      {/* Generate Update */}
+      <Card padding="lg">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 'var(--space-lg)',
+          }}
+        >
+          <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)', margin: 0 }}>
+            Generate Update
+          </h3>
+          {currentUpdate && (
+            <Badge variant={statusVariant(currentUpdate.status)} size="sm">
+              {currentUpdate.status}
+            </Badge>
+          )}
+        </div>
+
+        {generating ? (
+          <ShimmerBars />
+        ) : generatedContent ? (
+          <Stack gap="md">
+            <textarea
+              value={generatedContent}
+              onChange={(e) => setGeneratedContent(e.target.value)}
+              rows={6}
+              style={{
+                width: '100%',
+                padding: 'var(--space-md)',
+                border: '1px solid var(--color-border-default)',
+                borderRadius: 'var(--radius-md)',
+                fontSize: 'var(--font-size-sm)',
+                fontFamily: 'inherit',
+                outline: 'none',
+                resize: 'vertical',
+                lineHeight: 1.6,
+              }}
+            />
+            <Stack direction="row" gap="sm" align="center" wrap>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => handleStatusChange('draft')}
+                disabled={currentUpdate?.status === 'draft'}
+              >
+                Save Draft
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => handleStatusChange('review')}
+                disabled={currentUpdate?.status === 'review'}
+              >
+                Submit for Review
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => handleStatusChange('published')}
+                disabled={currentUpdate?.status === 'published'}
+              >
+                Publish
+              </Button>
+              <button
+                onClick={handleGenerate}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 'var(--font-size-xs)',
+                  color: 'var(--color-interactive-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-xs)',
+                  padding: 0,
+                  marginLeft: 'auto',
+                }}
+              >
+                <RotateCcw size={12} /> Regenerate
+              </button>
+            </Stack>
+          </Stack>
+        ) : (
+          <Button onClick={handleGenerate}>
+            <Sparkles size={14} /> Generate Update
+          </Button>
+        )}
+      </Card>
+
+      {/* Recent Updates */}
+      <Card padding="lg">
+        <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)', margin: 0, marginBottom: 'var(--space-lg)' }}>
+          Recent Updates
+        </h3>
+        {recentUpdates.length === 0 ? (
+          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-tertiary)', textAlign: 'center', padding: 'var(--space-lg)' }}>
+            No updates yet.
+          </p>
+        ) : (
+          <Stack gap="sm">
+            {recentUpdates.map((u) => (
+              <div
+                key={u.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 'var(--space-md)',
+                  padding: 'var(--space-sm)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border-subtle)',
+                }}
+              >
+                <Badge variant={statusVariant(u.status)} size="sm">
+                  {u.status}
+                </Badge>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
+                    {u.content.length > 100 ? `${u.content.slice(0, 100)}...` : u.content}
+                  </div>
+                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', marginTop: 'var(--space-xs)' }}>
+                    <TimeAgo date={u.createdAt} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </Stack>
+        )}
+      </Card>
+
       {/* Data Sources */}
       <Card padding="lg">
         <div
