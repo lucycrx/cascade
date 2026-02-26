@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { tokens, Card, Button, Modal, Input, Select, Toggle, Stack, Badge } from '../design-system';
+import { Card, Button, Modal, Input, Select, Toggle, Stack, Badge } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
 import { DataSourceIcon } from '../components/DataSourceIcon';
 import { SyncStatusIndicator } from '../components/SyncStatusIndicator';
 import { TimeAgo } from '../components/TimeAgo';
 import { useCurrentUser } from '../hooks/useCurrentUser';
-import { workstreams, workstreamConfigs, dataSources } from '../data/mockData';
+import { workstreams, workstreamConfigs } from '../data/mockData';
 import {
   Workstream,
   WorkstreamConfig,
@@ -18,7 +18,7 @@ import {
   Cadence,
 } from '../types';
 
-export function WorkstreamConfigPage() {
+export default function WorkstreamConfigPage() {
   const { currentUser } = useCurrentUser();
   const [selectedWsId, setSelectedWsId] = useState(
     currentUser.workstreamId || workstreams[0].id,
@@ -36,11 +36,11 @@ export function WorkstreamConfigPage() {
         style={{
           display: 'grid',
           gridTemplateColumns: '240px 1fr',
-          gap: tokens.space.xl,
+          gap: 'var(--space-xl)',
         }}
       >
-        {/* Left panel — workstream list */}
-        <Stack gap={tokens.space.xs}>
+        {/* Left panel -- workstream list */}
+        <Stack gap="xs">
           {workstreams.map((ws) => {
             const isActive = ws.id === selectedWsId;
             const isOwnWs =
@@ -54,25 +54,25 @@ export function WorkstreamConfigPage() {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  padding: `${tokens.space.sm} ${tokens.space.md}`,
+                  padding: 'var(--space-sm) var(--space-md)',
                   border: 'none',
-                  borderRadius: tokens.radius.md,
-                  background: isActive ? tokens.color.bgSelected : 'transparent',
+                  borderRadius: 'var(--radius-md)',
+                  background: isActive ? 'var(--color-bg-selected)' : 'transparent',
                   cursor: 'pointer',
                   textAlign: 'left',
-                  transition: `background ${tokens.transition.fast}`,
+                  transition: 'background var(--transition-fast)',
                 }}
               >
                 <span
                   style={{
-                    fontSize: tokens.fontSize.sm,
-                    fontWeight: isActive ? tokens.fontWeight.semibold : tokens.fontWeight.normal,
-                    color: isActive ? tokens.color.interactivePrimary : tokens.color.textPrimary,
+                    fontSize: 'var(--font-size-sm)',
+                    fontWeight: isActive ? 'var(--font-weight-semibold)' : 'var(--font-weight-normal)',
+                    color: isActive ? 'var(--color-interactive-primary)' : 'var(--color-text-primary)',
                   }}
                 >
                   {ws.name}
                   {isOwnWs && (
-                    <span style={{ fontSize: tokens.fontSize.xs, color: tokens.color.textTertiary, marginLeft: tokens.space.xs }}>
+                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', marginLeft: 'var(--space-xs)' }}>
                       (you)
                     </span>
                   )}
@@ -83,7 +83,7 @@ export function WorkstreamConfigPage() {
           })}
         </Stack>
 
-        {/* Right panel — config or read-only */}
+        {/* Right panel -- config or read-only */}
         <div>
           {isOwner ? (
             <OwnerConfigPanel ws={selectedWs} />
@@ -96,7 +96,7 @@ export function WorkstreamConfigPage() {
   );
 }
 
-// ── Owner Config ─────────────────────────────────────────
+// -- Owner Config --------------------------------------------------------
 
 function OwnerConfigPanel({ ws }: { ws: Workstream }) {
   const wsConfig = workstreamConfigs.find((c) => c.workstreamId === ws.id);
@@ -116,30 +116,30 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
   const [showAddSource, setShowAddSource] = useState(false);
 
   return (
-    <Stack gap={tokens.space.xl}>
+    <Stack gap="xl">
       {/* Data Sources */}
-      <Card>
+      <Card padding="lg">
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: tokens.space.lg,
+            marginBottom: 'var(--space-lg)',
           }}
         >
-          <h3 style={{ fontSize: tokens.fontSize.lg, fontWeight: tokens.fontWeight.semibold, margin: 0 }}>
+          <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)', margin: 0 }}>
             Data Sources
           </h3>
           <Button size="sm" onClick={() => setShowAddSource(true)}>
             <Plus size={14} /> Add Source
           </Button>
         </div>
-        <Stack gap={tokens.space.sm}>
+        <Stack gap="sm">
           {config.dataSources.map((ds) => (
             <DataSourceCard key={ds.id} source={ds} />
           ))}
           {config.dataSources.length === 0 && (
-            <p style={{ fontSize: tokens.fontSize.sm, color: tokens.color.textTertiary, padding: tokens.space.lg, textAlign: 'center' }}>
+            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-tertiary)', padding: 'var(--space-lg)', textAlign: 'center' }}>
               No data sources connected yet.
             </p>
           )}
@@ -147,21 +147,21 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
       </Card>
 
       {/* Writing Style */}
-      <Card>
-        <h3 style={{ fontSize: tokens.fontSize.lg, fontWeight: tokens.fontWeight.semibold, margin: 0, marginBottom: tokens.space.lg }}>
+      <Card padding="lg">
+        <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)', margin: 0, marginBottom: 'var(--space-lg)' }}>
           Writing Style
         </h3>
-        <Stack direction="row" gap={tokens.space.sm} wrap>
+        <Stack direction="row" gap="sm" wrap>
           {(['concise', 'detailed', 'bullet-points'] as WritingStyle[]).map((style) => (
             <button
               key={style}
               onClick={() => setConfig({ ...config, writingStyle: style })}
               style={{
                 flex: 1,
-                padding: `${tokens.space.md} ${tokens.space.lg}`,
-                border: `2px solid ${config.writingStyle === style ? tokens.color.interactivePrimary : tokens.color.borderDefault}`,
-                borderRadius: tokens.radius.md,
-                background: config.writingStyle === style ? tokens.color.bgSelected : tokens.color.bgPrimary,
+                padding: 'var(--space-md) var(--space-lg)',
+                border: `2px solid ${config.writingStyle === style ? 'var(--color-interactive-primary)' : 'var(--color-border-default)'}`,
+                borderRadius: 'var(--radius-md)',
+                background: config.writingStyle === style ? 'var(--color-bg-selected)' : 'var(--color-bg-primary)',
                 cursor: 'pointer',
                 textAlign: 'center',
                 minWidth: 120,
@@ -169,15 +169,15 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
             >
               <div
                 style={{
-                  fontSize: tokens.fontSize.sm,
-                  fontWeight: tokens.fontWeight.semibold,
-                  color: config.writingStyle === style ? tokens.color.interactivePrimary : tokens.color.textPrimary,
+                  fontSize: 'var(--font-size-sm)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                  color: config.writingStyle === style ? 'var(--color-interactive-primary)' : 'var(--color-text-primary)',
                   textTransform: 'capitalize',
                 }}
               >
                 {style.replace('-', ' ')}
               </div>
-              <div style={{ fontSize: tokens.fontSize.xs, color: tokens.color.textTertiary, marginTop: tokens.space.xs }}>
+              <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', marginTop: 'var(--space-xs)' }}>
                 {style === 'concise' && 'Brief highlights only'}
                 {style === 'detailed' && 'Full context and analysis'}
                 {style === 'bullet-points' && 'Structured bullet list'}
@@ -187,33 +187,34 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
         </Stack>
       </Card>
 
-      {/* Privacy */}
-      <Card>
-        <h3 style={{ fontSize: tokens.fontSize.lg, fontWeight: tokens.fontWeight.semibold, margin: 0, marginBottom: tokens.space.lg }}>
+      {/* Default Privacy */}
+      <Card padding="lg">
+        <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)', margin: 0, marginBottom: 'var(--space-lg)' }}>
           Default Privacy
         </h3>
         <Select
           value={config.defaultPrivacy}
           onChange={(e) => setConfig({ ...config, defaultPrivacy: e.target.value as DataSourcePrivacy })}
           label="Privacy level for new sources"
-        >
-          <option value="public">Public — visible to all</option>
-          <option value="team-only">Team Only — visible to program members</option>
-          <option value="private">Private — only you</option>
-        </Select>
+          options={[
+            { value: 'public', label: 'Public — visible to all' },
+            { value: 'team-only', label: 'Team Only — visible to program members' },
+            { value: 'private', label: 'Private — only you' },
+          ]}
+        />
       </Card>
 
       {/* Notifications */}
-      <Card>
-        <h3 style={{ fontSize: tokens.fontSize.lg, fontWeight: tokens.fontWeight.semibold, margin: 0, marginBottom: tokens.space.lg }}>
+      <Card padding="lg">
+        <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)', margin: 0, marginBottom: 'var(--space-lg)' }}>
           Notifications
         </h3>
-        <Stack gap={tokens.space.lg}>
+        <Stack gap="lg">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <div style={{ fontSize: tokens.fontSize.sm, fontWeight: tokens.fontWeight.medium }}>Google Chat</div>
+              <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>Google Chat</div>
               {config.notifications.gchat.channel && (
-                <div style={{ fontSize: tokens.fontSize.xs, color: tokens.color.textTertiary }}>
+                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
                   {config.notifications.gchat.channel}
                 </div>
               )}
@@ -233,9 +234,9 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <div style={{ fontSize: tokens.fontSize.sm, fontWeight: tokens.fontWeight.medium }}>Email</div>
+              <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>Email</div>
               {config.notifications.email.address && (
-                <div style={{ fontSize: tokens.fontSize.xs, color: tokens.color.textTertiary }}>
+                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
                   {config.notifications.email.address}
                 </div>
               )}
@@ -262,12 +263,13 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
                 notifications: { ...config.notifications, cadence: e.target.value as Cadence },
               })
             }
-          >
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="biweekly">Biweekly</option>
-            <option value="custom">Custom</option>
-          </Select>
+            options={[
+              { value: 'daily', label: 'Daily' },
+              { value: 'weekly', label: 'Weekly' },
+              { value: 'biweekly', label: 'Biweekly' },
+              { value: 'custom', label: 'Custom' },
+            ]}
+          />
         </Stack>
       </Card>
 
@@ -284,7 +286,7 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
   );
 }
 
-// ── Data Source Card ──────────────────────────────────────
+// -- Data Source Card -----------------------------------------------------
 
 function DataSourceCard({ source }: { source: DataSource }) {
   return (
@@ -292,21 +294,21 @@ function DataSourceCard({ source }: { source: DataSource }) {
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: tokens.space.md,
-        padding: tokens.space.md,
-        borderRadius: tokens.radius.md,
-        border: `1px solid ${tokens.color.borderSubtle}`,
+        gap: 'var(--space-md)',
+        padding: 'var(--space-md)',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid var(--color-border-subtle)',
       }}
     >
       <DataSourceIcon type={source.type} />
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: tokens.fontSize.sm, fontWeight: tokens.fontWeight.medium }}>
+        <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>
           {source.name}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: tokens.space.md, marginTop: tokens.space.xxs }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)', marginTop: 'var(--space-xs)' }}>
           <SyncStatusIndicator status={source.status} />
-          <span style={{ fontSize: tokens.fontSize.xs, color: tokens.color.textTertiary }}>
-            Last sync: <TimeAgo timestamp={source.lastSync} />
+          <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
+            Last sync: <TimeAgo date={source.lastSync} />
           </span>
         </div>
       </div>
@@ -315,21 +317,21 @@ function DataSourceCard({ source }: { source: DataSource }) {
   );
 }
 
-// ── Read-Only Card ───────────────────────────────────────
+// -- Read-Only Card -------------------------------------------------------
 
 function ReadOnlyCard({ ws }: { ws: Workstream }) {
   const wsConfig = workstreamConfigs.find((c) => c.workstreamId === ws.id);
   const sourceCount = wsConfig?.dataSources.length || 0;
 
   return (
-    <Card>
+    <Card padding="lg">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <h3 style={{ fontSize: tokens.fontSize.xl, fontWeight: tokens.fontWeight.semibold, margin: 0 }}>
+        <h3 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 'var(--font-weight-semibold)', margin: 0 }}>
           {ws.name}
         </h3>
         <WorkstreamStatusBadge status={ws.status} />
       </div>
-      <Stack gap={tokens.space.sm} style={{ marginTop: tokens.space.lg }}>
+      <Stack gap="sm" style={{ marginTop: 'var(--space-lg)' }}>
         <InfoRow label="Lead" value={ws.lead} />
         <InfoRow label="Sources connected" value={String(sourceCount)} />
         <InfoRow label="Writing style" value={wsConfig?.writingStyle.replace('-', ' ') || '—'} />
@@ -337,12 +339,12 @@ function ReadOnlyCard({ ws }: { ws: Workstream }) {
       </Stack>
       <div
         style={{
-          marginTop: tokens.space.xl,
-          padding: tokens.space.md,
-          background: tokens.color.bgSecondary,
-          borderRadius: tokens.radius.md,
-          fontSize: tokens.fontSize.sm,
-          color: tokens.color.textTertiary,
+          marginTop: 'var(--space-xl)',
+          padding: 'var(--space-md)',
+          background: 'var(--color-bg-secondary)',
+          borderRadius: 'var(--radius-md)',
+          fontSize: 'var(--font-size-sm)',
+          color: 'var(--color-text-tertiary)',
           textAlign: 'center',
         }}
       >
@@ -354,14 +356,14 @@ function ReadOnlyCard({ ws }: { ws: Workstream }) {
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', padding: `${tokens.space.xs} 0` }}>
-      <span style={{ fontSize: tokens.fontSize.sm, color: tokens.color.textSecondary }}>{label}</span>
-      <span style={{ fontSize: tokens.fontSize.sm, fontWeight: tokens.fontWeight.medium, textTransform: 'capitalize' }}>{value}</span>
+    <div style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--space-xs) 0' }}>
+      <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>{label}</span>
+      <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', textTransform: 'capitalize' }}>{value}</span>
     </div>
   );
 }
 
-// ── Add Source Modal ─────────────────────────────────────
+// -- Add Source Modal ------------------------------------------------------
 
 function AddSourceModal({
   open,
@@ -394,15 +396,20 @@ function AddSourceModal({
 
   return (
     <Modal open={open} onClose={onClose} title="Add Data Source">
-      <Stack gap={tokens.space.lg}>
+      <Stack gap="lg">
         <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sprint Dashboard" />
-        <Select label="Type" value={type} onChange={(e) => setType(e.target.value as DataSourceType)}>
-          <option value="dashboard">Dashboard</option>
-          <option value="meeting-notes">Meeting Notes</option>
-          <option value="chat">Chat Channel</option>
-        </Select>
+        <Select
+          label="Type"
+          value={type}
+          onChange={(e) => setType(e.target.value as DataSourceType)}
+          options={[
+            { value: 'dashboard', label: 'Dashboard' },
+            { value: 'meeting-notes', label: 'Meeting Notes' },
+            { value: 'chat', label: 'Chat Channel' },
+          ]}
+        />
         <Input label="URL" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
-        <div style={{ display: 'flex', gap: tokens.space.sm, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 'var(--space-sm)', justifyContent: 'flex-end' }}>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
           <Button onClick={handleSubmit} disabled={!name.trim() || !url.trim()}>Add Source</Button>
         </div>
