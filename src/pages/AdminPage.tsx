@@ -8,6 +8,7 @@ import {
 import { PageHeader } from '../components/PageHeader';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
 import { useCurrentUser } from '../hooks/useCurrentUser';
+import { useAppData } from '../hooks/useAppData';
 import {
   workstreams as initialWorkstreams,
   goals as initialGoals,
@@ -16,7 +17,6 @@ import {
   workstreamDependencies as initialDeps,
   programConfig as initialConfig,
   distributionChannels as initialChannels,
-  updates,
 } from '../data/mockData';
 import {
   Workstream, Goal, ProgramMilestone, TeamMember,
@@ -378,6 +378,7 @@ function ChannelsConfig() {
 
 // ===== Composer =====
 function UpdateComposer() {
+  const { updates } = useAppData();
   const [selectedUpdates, setSelectedUpdates] = useState<string[]>([]);
   const [content, setContent] = useState('');
   const [selectedChs, setSelectedChs] = useState<string[]>(initialChannels.filter((c) => c.enabled).map((c) => c.id));

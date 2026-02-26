@@ -4,9 +4,11 @@ import { Card, Badge, Stack } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { FilterBar } from '../components/FilterBar';
 import { TimeAgo } from '../components/TimeAgo';
-import { programUpdates, updates, workstreams } from '../data/mockData';
+import { programUpdates, workstreams } from '../data/mockData';
+import { useAppData } from '../hooks/useAppData';
 
 export default function ArchivePage() {
+  const { updates } = useAppData();
   const [search, setSearch] = useState('');
   const [workstreamFilter, setWorkstreamFilter] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export default function ArchivePage() {
         return true;
       })
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [search, workstreamFilter]);
+  }, [search, workstreamFilter, updates]);
 
   const toggleUpdate = (puId: string, updId: string) => {
     const key = `${puId}-${updId}`;

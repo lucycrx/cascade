@@ -6,11 +6,14 @@ import { FilterBar } from '../components/FilterBar';
 import { DecisionStatusBadge } from '../components/DecisionStatusBadge';
 import { CommentThread } from '../components/CommentThread';
 import { TimeAgo } from '../components/TimeAgo';
-import { decisions as initialDecisions, workstreams } from '../data/mockData';
+import { workstreams } from '../data/mockData';
 import { Decision, DecisionStatus } from '../types';
+import { useCurrentUser } from '../hooks/useCurrentUser';
+import { useAppData } from '../hooks/useAppData';
 
 export default function DecisionsPage() {
-  const [decisionsList, setDecisionsList] = useState<Decision[]>([...initialDecisions]);
+  const { currentUser } = useCurrentUser();
+  const { decisions, addDecision, addDecisionComment } = useAppData();
   const [search, setSearch] = useState('');
   const [workstreamFilter, setWorkstreamFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -26,7 +29,7 @@ export default function DecisionsPage() {
   ];
 
   const filtered = useMemo(() => {
-    return decisionsList
+    return decisions
       .filter((d) => {
         if (workstreamFilter && !d.relatedWorkstreamIds.includes(workstreamFilter)) return false;
         if (statusFilter && d.status !== statusFilter) return false;
@@ -37,20 +40,14 @@ export default function DecisionsPage() {
         return true;
       })
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [decisionsList, search, workstreamFilter, statusFilter]);
+  }, [decisions, search, workstreamFilter, statusFilter]);
 
-  const addComment = (decId: string, content: string) => {
-    setDecisionsList((prev) =>
-      prev.map((d) =>
-        d.id === decId
-          ? { ...d, comments: [...d.comments, { id: `dc-${Date.now()}`, author: 'You', content, timestamp: new Date().toISOString() }] }
-          : d,
-      ),
-    );
+  const handleAddComment = (decId: string, content: string) => {
+    addDecisionComment(decId, content, currentUser.name);
   };
 
-  const addDecision = (dec: Decision) => {
-    setDecisionsList([dec, ...decisionsList]);
+  const handleAddDecision = (dec: Decision) => {
+    addDecision(dec);
     setShowLogForm(false);
   };
 
@@ -154,7 +151,7 @@ export default function DecisionsPage() {
                       </div>
                       <CommentThread
                         comments={dec.comments}
-                        onAddComment={(content) => addComment(dec.id, content)}
+                        onAddComment={(content) => handleAddComment(dec.id, content)}
                       />
                     </div>
                   </Stack>
@@ -165,7 +162,7 @@ export default function DecisionsPage() {
         })}
       </Stack>
 
-      <LogDecisionModal open={showLogForm} onClose={() => setShowLogForm(false)} onAdd={addDecision} />
+      <LogDecisionModal open={showLogForm} onClose={() => setShowLogForm(false)} onAdd={handleAddDecision} />
     </div>
   );
 }

@@ -7,9 +7,11 @@ import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
 import { CommentThread } from '../components/CommentThread';
 import { TimeAgo } from '../components/TimeAgo';
 import { TrendIndicator } from '../components/TrendIndicator';
-import { workstreams, timelineEvents, goals, programMilestones } from '../data/mockData';
+import { workstreams, goals, programMilestones } from '../data/mockData';
 import { TimelineEvent, EventType } from '../types';
 import { Flag } from 'lucide-react';
+import { useCurrentUser } from '../hooks/useCurrentUser';
+import { useAppData } from '../hooks/useAppData';
 
 // ===== Color map for workstreams =====
 const workstreamColors: Record<string, string> = {
@@ -490,15 +492,14 @@ function TimelineFeed({
 // ===== Main component =====
 export function SummaryPage() {
   const [view, setView] = useState<'feed' | 'gantt'>('feed');
-  const [events, setEvents] = useState<TimelineEvent[]>(timelineEvents);
+  const { currentUser } = useCurrentUser();
+  const { timelineEvents, addEventComment } = useAppData();
   const [searchValue, setSearchValue] = useState('');
   const [workstreamFilter, setWorkstreamFilter] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState('');
 
-  // Filter configuration is handled via individual FilterBar props
-
   // Apply filters
-  const filteredEvents = events.filter((event) => {
+  const filteredEvents = timelineEvents.filter((event) => {
     if (workstreamFilter && event.workstreamId !== workstreamFilter) return false;
     if (eventTypeFilter && event.type !== eventTypeFilter) return false;
     if (searchValue) {
@@ -518,23 +519,7 @@ export function SummaryPage() {
 
   // Add comment handler
   const handleAddComment = (eventId: string, content: string) => {
-    setEvents((prev) =>
-      prev.map((event) => {
-        if (event.id !== eventId) return event;
-        return {
-          ...event,
-          comments: [
-            ...event.comments,
-            {
-              id: `c-new-${Date.now()}`,
-              author: 'You',
-              content,
-              timestamp: new Date().toISOString(),
-            },
-          ],
-        };
-      }),
-    );
+    addEventComment(eventId, content, currentUser.name);
   };
 
   // View toggle buttons
