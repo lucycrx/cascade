@@ -4,6 +4,7 @@ import { UserProvider } from './hooks/useCurrentUser';
 import { PageHeader } from './components/PageHeader';
 import { tokens } from './design-system';
 import { SummaryPage } from './pages/SummaryPage';
+import { WorkstreamConfigPage } from './pages/WorkstreamConfigPage';
 
 function Placeholder({ title, description }: { title: string; description?: string }) {
   return (
@@ -33,7 +34,7 @@ export default function App() {
         <main className="app-main">
           <Routes>
             <Route path="/" element={<SummaryPage />} />
-            <Route path="/config" element={<Placeholder title="Workstream Config" description="Data sources and settings" />} />
+            <Route path="/config" element={<WorkstreamConfigPage />} />
             <Route path="/admin" element={<Placeholder title="Admin" description="Program configuration" />} />
             <Route path="/decisions" element={<Placeholder title="Decisions" description="Decision log and tracking" />} />
             <Route path="/archive" element={<Placeholder title="Archive" description="Published program updates" />} />
