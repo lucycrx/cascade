@@ -1,22 +1,27 @@
-import { SelectHTMLAttributes, ReactNode } from 'react';
-import { tokens } from './tokens';
+import { SelectHTMLAttributes } from 'react';
+
+interface SelectOption {
+  value: string;
+  label: string;
+}
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
-  children: ReactNode;
+  options: SelectOption[];
 }
 
-export function Select({ label, style, id, children, ...props }: SelectProps) {
+export function Select({ label, options, id, style, ...props }: SelectProps) {
   const selectId = id || label?.toLowerCase().replace(/\s+/g, '-');
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.space.xs }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
       {label && (
         <label
           htmlFor={selectId}
           style={{
-            fontSize: tokens.fontSize.sm,
-            fontWeight: tokens.fontWeight.medium,
-            color: tokens.color.textPrimary,
+            fontSize: 'var(--font-size-sm)',
+            fontWeight: 'var(--font-weight-medium)' as 'normal',
+            color: 'var(--color-text-secondary)',
           }}
         >
           {label}
@@ -25,20 +30,23 @@ export function Select({ label, style, id, children, ...props }: SelectProps) {
       <select
         id={selectId}
         style={{
-          padding: `${tokens.space.sm} ${tokens.space.md}`,
-          border: `1px solid ${tokens.color.borderDefault}`,
-          borderRadius: tokens.radius.md,
-          fontSize: tokens.fontSize.md,
-          color: tokens.color.textPrimary,
-          background: tokens.color.bgPrimary,
+          padding: 'var(--space-sm) var(--space-md)',
+          border: '1px solid var(--color-border-default)',
+          borderRadius: 'var(--radius-md)',
+          fontSize: 'var(--font-size-md)',
+          color: 'var(--color-text-primary)',
+          background: 'var(--color-bg-primary)',
           outline: 'none',
           cursor: 'pointer',
-          width: '100%',
           ...style,
         }}
         {...props}
       >
-        {children}
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
       </select>
     </div>
   );

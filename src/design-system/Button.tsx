@@ -1,79 +1,60 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
-import { tokens } from './tokens';
-
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
   children: ReactNode;
 }
-
-const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
-  primary: {
-    background: tokens.color.interactivePrimary,
-    color: '#FFFFFF',
-    border: 'none',
-  },
-  secondary: {
-    background: tokens.color.bgPrimary,
-    color: tokens.color.textPrimary,
-    border: `1px solid ${tokens.color.borderDefault}`,
-  },
-  ghost: {
-    background: 'transparent',
-    color: tokens.color.textSecondary,
-    border: 'none',
-  },
-  danger: {
-    background: tokens.color.statusError,
-    color: '#FFFFFF',
-    border: 'none',
-  },
-};
-
-const sizeStyles: Record<ButtonSize, React.CSSProperties> = {
-  sm: {
-    padding: `${tokens.space.xs} ${tokens.space.sm}`,
-    fontSize: tokens.fontSize.sm,
-    borderRadius: tokens.radius.sm,
-  },
-  md: {
-    padding: `${tokens.space.sm} ${tokens.space.lg}`,
-    fontSize: tokens.fontSize.md,
-    borderRadius: tokens.radius.md,
-  },
-  lg: {
-    padding: `${tokens.space.md} ${tokens.space.xl}`,
-    fontSize: tokens.fontSize.lg,
-    borderRadius: tokens.radius.md,
-  },
-};
 
 export function Button({
   variant = 'primary',
   size = 'md',
-  style,
   children,
+  style,
   ...props
 }: ButtonProps) {
+  const baseStyle: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 'var(--space-sm)',
+    border: 'none',
+    borderRadius: 'var(--radius-md)',
+    fontWeight: 'var(--font-weight-medium)' as 'normal',
+    transition: 'background var(--transition-fast), color var(--transition-fast)',
+    cursor: props.disabled ? 'not-allowed' : 'pointer',
+    opacity: props.disabled ? 0.5 : 1,
+  };
+
+  const sizeStyles: Record<string, React.CSSProperties> = {
+    sm: { padding: 'var(--space-xs) var(--space-sm)', fontSize: 'var(--font-size-sm)' },
+    md: { padding: 'var(--space-sm) var(--space-lg)', fontSize: 'var(--font-size-md)' },
+    lg: { padding: 'var(--space-md) var(--space-xl)', fontSize: 'var(--font-size-lg)' },
+  };
+
+  const variantStyles: Record<string, React.CSSProperties> = {
+    primary: {
+      background: 'var(--color-interactive-primary)',
+      color: '#FFFFFF',
+    },
+    secondary: {
+      background: 'var(--color-bg-secondary)',
+      color: 'var(--color-text-primary)',
+      border: '1px solid var(--color-border-default)',
+    },
+    ghost: {
+      background: 'transparent',
+      color: 'var(--color-text-secondary)',
+    },
+    danger: {
+      background: 'var(--color-status-error)',
+      color: '#FFFFFF',
+    },
+  };
+
   return (
     <button
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: tokens.space.sm,
-        fontWeight: tokens.fontWeight.semibold,
-        lineHeight: 1,
-        cursor: props.disabled ? 'not-allowed' : 'pointer',
-        opacity: props.disabled ? 0.5 : 1,
-        transition: `background ${tokens.transition.fast}`,
-        ...variantStyles[variant],
-        ...sizeStyles[size],
-        ...style,
-      }}
+      style={{ ...baseStyle, ...sizeStyles[size], ...variantStyles[variant], ...style }}
       {...props}
     >
       {children}

@@ -1,21 +1,30 @@
 import { CSSProperties, ReactNode } from 'react';
-import { tokens } from './tokens';
 
 interface CardProps {
-  padding?: string;
+  children: ReactNode;
+  padding?: 'sm' | 'md' | 'lg';
+  hoverable?: boolean;
+  selected?: boolean;
   style?: CSSProperties;
   className?: string;
   onClick?: () => void;
-  children: ReactNode;
 }
 
 export function Card({
-  padding = tokens.space.lg,
+  children,
+  padding = 'lg',
+  hoverable,
+  selected,
   style,
   className,
   onClick,
-  children,
 }: CardProps) {
+  const paddingMap: Record<string, string> = {
+    sm: 'var(--space-md)',
+    md: 'var(--space-lg)',
+    lg: 'var(--space-xl)',
+  };
+
   return (
     <div
       className={className}
@@ -24,13 +33,13 @@ export function Card({
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
       style={{
-        background: tokens.color.bgPrimary,
-        border: `1px solid ${tokens.color.borderSubtle}`,
-        borderRadius: tokens.radius.md,
-        padding,
-        boxShadow: tokens.shadow.sm,
+        background: selected ? 'var(--color-bg-selected)' : 'var(--color-bg-primary)',
+        border: `1px solid ${selected ? 'var(--color-interactive-primary)' : 'var(--color-border-default)'}`,
+        borderRadius: 'var(--radius-lg)',
+        padding: paddingMap[padding],
+        transition: 'box-shadow var(--transition-fast), border-color var(--transition-fast)',
         cursor: onClick ? 'pointer' : undefined,
-        transition: onClick ? `box-shadow ${tokens.transition.fast}` : undefined,
+        ...(hoverable ? { boxShadow: 'var(--shadow-sm)' } : {}),
         ...style,
       }}
     >

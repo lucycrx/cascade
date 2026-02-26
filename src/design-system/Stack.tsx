@@ -1,47 +1,45 @@
 import { CSSProperties, ReactNode } from 'react';
 
-type Direction = 'row' | 'column';
-type Align = 'start' | 'center' | 'end' | 'stretch';
-type Justify = 'start' | 'center' | 'end' | 'between' | 'around';
-
-const justifyMap: Record<Justify, string> = {
-  start: 'flex-start',
-  center: 'center',
-  end: 'flex-end',
-  between: 'space-between',
-  around: 'space-around',
-};
-
 interface StackProps {
-  direction?: Direction;
-  gap?: string;
-  align?: Align;
-  justify?: Justify;
+  children: ReactNode;
+  direction?: 'row' | 'column';
+  gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+  align?: CSSProperties['alignItems'];
+  justify?: CSSProperties['justifyContent'];
   wrap?: boolean;
   style?: CSSProperties;
   className?: string;
-  children: ReactNode;
 }
 
 export function Stack({
+  children,
   direction = 'column',
-  gap = 'var(--space-md)',
+  gap = 'md',
   align,
   justify,
   wrap,
   style,
   className,
-  children,
 }: StackProps) {
+  const gapMap: Record<string, string> = {
+    xs: 'var(--space-xs)',
+    sm: 'var(--space-sm)',
+    md: 'var(--space-md)',
+    lg: 'var(--space-lg)',
+    xl: 'var(--space-xl)',
+    '2xl': 'var(--space-2xl)',
+    '3xl': 'var(--space-3xl)',
+  };
+
   return (
     <div
       className={className}
       style={{
         display: 'flex',
         flexDirection: direction,
-        gap,
+        gap: gapMap[gap],
         alignItems: align,
-        justifyContent: justify ? justifyMap[justify] : undefined,
+        justifyContent: justify,
         flexWrap: wrap ? 'wrap' : undefined,
         ...style,
       }}

@@ -1,61 +1,44 @@
-import { tokens } from './tokens';
-
 interface ProgressBarProps {
   value: number;
   max?: number;
-  label?: string;
-  showPercent?: boolean;
+  size?: 'sm' | 'md';
   color?: string;
 }
 
-export function ProgressBar({
-  value,
-  max = 100,
-  label,
-  showPercent = true,
-  color = tokens.color.interactivePrimary,
-}: ProgressBarProps) {
-  const percent = Math.min(100, Math.round((value / max) * 100));
+export function ProgressBar({ value, max = 100, size = 'md', color }: ProgressBarProps) {
+  const pct = Math.min(100, Math.max(0, (value / max) * 100));
+  const heightMap = { sm: 4, md: 8 };
+
+  let barColor = color || 'var(--color-interactive-primary)';
+  if (!color) {
+    if (pct >= 75) barColor = 'var(--color-status-success)';
+    else if (pct >= 40) barColor = 'var(--color-status-warning)';
+    else barColor = 'var(--color-status-error)';
+  }
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.space.xs }}>
-      {(label || showPercent) && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          {label && (
-            <span style={{ fontSize: tokens.fontSize.sm, color: tokens.color.textPrimary }}>
-              {label}
-            </span>
-          )}
-          {showPercent && (
-            <span style={{ fontSize: tokens.fontSize.xs, color: tokens.color.textSecondary }}>
-              {percent}%
-            </span>
-          )}
-        </div>
-      )}
+    <div
+      role="progressbar"
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      style={{
+        width: '100%',
+        height: heightMap[size],
+        borderRadius: 'var(--radius-full)',
+        background: 'var(--color-bg-tertiary)',
+        overflow: 'hidden',
+      }}
+    >
       <div
-        role="progressbar"
-        aria-valuenow={value}
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-label={label}
         style={{
-          width: '100%',
-          height: 6,
-          borderRadius: tokens.radius.full,
-          background: tokens.color.bgTertiary,
-          overflow: 'hidden',
+          width: `${pct}%`,
+          height: '100%',
+          borderRadius: 'var(--radius-full)',
+          background: barColor,
+          transition: 'width var(--transition-normal)',
         }}
-      >
-        <div
-          style={{
-            width: `${percent}%`,
-            height: '100%',
-            borderRadius: tokens.radius.full,
-            background: color,
-            transition: `width ${tokens.transition.normal}`,
-          }}
-        />
-      </div>
+      />
     </div>
   );
 }

@@ -1,5 +1,3 @@
-import { tokens } from './tokens';
-
 interface ToggleProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -8,52 +6,49 @@ interface ToggleProps {
 }
 
 export function Toggle({ checked, onChange, label, disabled }: ToggleProps) {
-  const id = label?.toLowerCase().replace(/\s+/g, '-');
   return (
     <label
-      htmlFor={id}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: tokens.space.sm,
+        gap: 'var(--space-sm)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.5 : 1,
       }}
     >
       <button
-        id={id}
         role="switch"
         aria-checked={checked}
-        onClick={() => !disabled && onChange(!checked)}
         disabled={disabled}
+        onClick={() => onChange(!checked)}
         style={{
           position: 'relative',
-          width: 36,
-          height: 20,
-          borderRadius: tokens.radius.full,
+          width: 40,
+          height: 22,
+          borderRadius: 'var(--radius-full)',
           border: 'none',
-          background: checked ? tokens.color.interactivePrimary : tokens.color.bgTertiary,
-          transition: `background ${tokens.transition.fast}`,
-          padding: 0,
+          background: checked ? 'var(--color-interactive-primary)' : 'var(--color-border-default)',
           cursor: disabled ? 'not-allowed' : 'pointer',
+          transition: 'background var(--transition-fast)',
+          padding: 0,
         }}
       >
         <span
           style={{
             position: 'absolute',
             top: 2,
-            left: checked ? 18 : 2,
-            width: 16,
-            height: 16,
-            borderRadius: '50%',
-            background: '#FFFFFF',
-            boxShadow: tokens.shadow.sm,
-            transition: `left ${tokens.transition.fast}`,
+            left: checked ? 20 : 2,
+            width: 18,
+            height: 18,
+            borderRadius: 'var(--radius-full)',
+            background: 'var(--color-bg-primary)',
+            boxShadow: 'var(--shadow-sm)',
+            transition: 'left var(--transition-fast)',
           }}
         />
       </button>
       {label && (
-        <span style={{ fontSize: tokens.fontSize.sm, color: tokens.color.textPrimary }}>
+        <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
           {label}
         </span>
       )}

@@ -21,14 +21,13 @@ export const tokens = {
     borderFocus: 'var(--color-border-focus)',
   },
   space: {
-    xxs: 'var(--space-xxs)',
     xs: 'var(--space-xs)',
     sm: 'var(--space-sm)',
     md: 'var(--space-md)',
     lg: 'var(--space-lg)',
     xl: 'var(--space-xl)',
-    xxl: 'var(--space-xxl)',
-    xxxl: 'var(--space-xxxl)',
+    '2xl': 'var(--space-2xl)',
+    '3xl': 'var(--space-3xl)',
   },
   radius: {
     sm: 'var(--radius-sm)',
@@ -36,28 +35,24 @@ export const tokens = {
     lg: 'var(--radius-lg)',
     full: 'var(--radius-full)',
   },
+  shadow: {
+    sm: 'var(--shadow-sm)',
+    md: 'var(--shadow-md)',
+    lg: 'var(--shadow-lg)',
+  },
   fontSize: {
     xs: 'var(--font-size-xs)',
     sm: 'var(--font-size-sm)',
     md: 'var(--font-size-md)',
     lg: 'var(--font-size-lg)',
     xl: 'var(--font-size-xl)',
-    xxl: 'var(--font-size-xxl)',
-    xxxl: 'var(--font-size-xxxl)',
+    '2xl': 'var(--font-size-2xl)',
+    '3xl': 'var(--font-size-3xl)',
   },
   fontWeight: {
     normal: 'var(--font-weight-normal)',
     medium: 'var(--font-weight-medium)',
     semibold: 'var(--font-weight-semibold)',
     bold: 'var(--font-weight-bold)',
-  },
-  shadow: {
-    sm: 'var(--shadow-sm)',
-    md: 'var(--shadow-md)',
-    lg: 'var(--shadow-lg)',
-  },
-  transition: {
-    fast: 'var(--transition-fast)',
-    normal: 'var(--transition-normal)',
   },
 } as const;

@@ -1,5 +1,4 @@
-import { ReactNode, useState } from 'react';
-import { tokens } from './tokens';
+import { ReactNode } from 'react';
 
 interface Tab {
   id: string;
@@ -9,63 +8,57 @@ interface Tab {
 
 interface TabsProps {
   tabs: Tab[];
-  defaultTab?: string;
-  vertical?: boolean;
+  activeTab: string;
+  onTabChange: (tabId: string) => void;
+  orientation?: 'horizontal' | 'vertical';
 }
 
-export function Tabs({ tabs, defaultTab, vertical }: TabsProps) {
-  const [activeId, setActiveId] = useState(defaultTab || tabs[0]?.id);
-  const activeTab = tabs.find((t) => t.id === activeId);
+export function Tabs({ tabs, activeTab, onTabChange, orientation = 'horizontal' }: TabsProps) {
+  const isVertical = orientation === 'vertical';
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: vertical ? 'row' : 'column',
-        gap: vertical ? tokens.space.xl : 0,
-      }}
-    >
+    <div style={{ display: 'flex', flexDirection: isVertical ? 'row' : 'column', gap: isVertical ? 'var(--space-xl)' : 0 }}>
       <div
         role="tablist"
         style={{
           display: 'flex',
-          flexDirection: vertical ? 'column' : 'row',
-          gap: tokens.space.xxs,
-          borderBottom: vertical ? undefined : `1px solid ${tokens.color.borderSubtle}`,
-          borderRight: vertical ? `1px solid ${tokens.color.borderSubtle}` : undefined,
-          paddingRight: vertical ? tokens.space.xl : undefined,
-          minWidth: vertical ? 180 : undefined,
+          flexDirection: isVertical ? 'column' : 'row',
+          gap: 'var(--space-xs)',
+          borderBottom: isVertical ? undefined : '1px solid var(--color-border-subtle)',
+          borderRight: isVertical ? '1px solid var(--color-border-subtle)' : undefined,
+          paddingRight: isVertical ? 'var(--space-lg)' : undefined,
+          minWidth: isVertical ? 180 : undefined,
         }}
       >
         {tabs.map((tab) => (
           <button
             key={tab.id}
             role="tab"
-            aria-selected={tab.id === activeId}
-            onClick={() => setActiveId(tab.id)}
+            aria-selected={activeTab === tab.id}
+            onClick={() => onTabChange(tab.id)}
             style={{
-              padding: `${tokens.space.sm} ${tokens.space.lg}`,
-              background: tab.id === activeId ? tokens.color.bgSelected : 'transparent',
+              padding: 'var(--space-sm) var(--space-lg)',
               border: 'none',
-              borderRadius: vertical ? tokens.radius.md : undefined,
-              borderBottom: !vertical && tab.id === activeId
-                ? `2px solid ${tokens.color.interactivePrimary}`
-                : !vertical ? '2px solid transparent' : undefined,
-              color: tab.id === activeId ? tokens.color.interactivePrimary : tokens.color.textSecondary,
-              fontWeight: tab.id === activeId ? tokens.fontWeight.semibold : tokens.fontWeight.normal,
-              fontSize: tokens.fontSize.sm,
+              borderBottom: !isVertical ? `2px solid ${activeTab === tab.id ? 'var(--color-interactive-primary)' : 'transparent'}` : undefined,
+              borderRadius: isVertical ? 'var(--radius-md)' : 0,
+              background: activeTab === tab.id
+                ? (isVertical ? 'var(--color-bg-selected)' : 'transparent')
+                : 'transparent',
+              color: activeTab === tab.id ? 'var(--color-interactive-primary)' : 'var(--color-text-secondary)',
+              fontSize: 'var(--font-size-sm)',
+              fontWeight: activeTab === tab.id ? ('var(--font-weight-semibold)' as 'normal') : ('var(--font-weight-medium)' as 'normal'),
               cursor: 'pointer',
-              textAlign: 'left',
-              transition: `all ${tokens.transition.fast}`,
               whiteSpace: 'nowrap',
+              textAlign: isVertical ? 'left' : 'center',
+              transition: 'color var(--transition-fast), background var(--transition-fast)',
             }}
           >
             {tab.label}
           </button>
         ))}
       </div>
-      <div role="tabpanel" style={{ flex: 1, paddingTop: vertical ? 0 : tokens.space.lg }}>
-        {activeTab?.content}
+      <div role="tabpanel" style={{ flex: 1, paddingTop: isVertical ? 0 : 'var(--space-lg)' }}>
+        {tabs.find((t) => t.id === activeTab)?.content}
       </div>
     </div>
   );

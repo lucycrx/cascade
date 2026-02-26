@@ -1,5 +1,4 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { tokens } from './tokens';
 
 interface ModalProps {
   open: boolean;
@@ -22,65 +21,54 @@ export function Modal({ open, onClose, title, children, width = 520 }: ModalProp
     }
   }, [open]);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const handleClose = () => onClose();
-    dialog.addEventListener('close', handleClose);
-    return () => dialog.removeEventListener('close', handleClose);
-  }, [onClose]);
-
   if (!open) return null;
 
   return (
     <dialog
       ref={dialogRef}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) onClose();
-      }}
+      onClose={onClose}
+      onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
       style={{
+        position: 'fixed',
         border: 'none',
-        borderRadius: tokens.radius.lg,
+        borderRadius: 'var(--radius-lg)',
         padding: 0,
         maxWidth: width,
         width: '90vw',
-        boxShadow: tokens.shadow.lg,
-        background: tokens.color.bgPrimary,
+        background: 'var(--color-bg-primary)',
+        boxShadow: 'var(--shadow-lg)',
+        color: 'var(--color-text-primary)',
       }}
     >
-      <div style={{ padding: tokens.space.xl }}>
-        <div
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: 'var(--space-lg) var(--space-xl)',
+          borderBottom: '1px solid var(--color-border-subtle)',
+        }}
+      >
+        <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)' as 'normal', margin: 0 }}>
+          {title}
+        </h2>
+        <button
+          onClick={onClose}
+          aria-label="Close"
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: tokens.space.lg,
+            border: 'none',
+            background: 'none',
+            fontSize: 'var(--font-size-xl)',
+            color: 'var(--color-text-tertiary)',
+            cursor: 'pointer',
+            padding: 'var(--space-xs)',
+            lineHeight: 1,
           }}
         >
-          <h2
-            style={{
-              fontSize: tokens.fontSize.xl,
-              fontWeight: tokens.fontWeight.semibold,
-              margin: 0,
-            }}
-          >
-            {title}
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: tokens.fontSize.xl,
-              color: tokens.color.textTertiary,
-              padding: tokens.space.xs,
-              lineHeight: 1,
-            }}
-          >
-            &times;
-          </button>
-        </div>
+          &times;
+        </button>
+      </div>
+      <div style={{ padding: 'var(--space-xl)' }}>
         {children}
       </div>
     </dialog>

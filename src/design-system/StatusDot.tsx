@@ -1,41 +1,28 @@
-import { tokens } from './tokens';
-
-type StatusColor = 'success' | 'warning' | 'error' | 'default';
+import { WorkstreamStatus } from '../types';
 
 interface StatusDotProps {
-  color: StatusColor;
+  status: WorkstreamStatus;
   size?: number;
-  label?: string;
 }
 
-const colorMap: Record<StatusColor, string> = {
-  success: tokens.color.statusSuccess,
-  warning: tokens.color.statusWarning,
-  error: tokens.color.statusError,
-  default: tokens.color.textTertiary,
-};
+export function StatusDot({ status, size = 8 }: StatusDotProps) {
+  const colorMap: Record<WorkstreamStatus, string> = {
+    'on-track': 'var(--color-status-success)',
+    'at-risk': 'var(--color-status-warning)',
+    'off-track': 'var(--color-status-error)',
+  };
 
-export function StatusDot({ color, size = 8, label }: StatusDotProps) {
   return (
     <span
-      style={{ display: 'inline-flex', alignItems: 'center', gap: tokens.space.xs }}
-      role={label ? 'status' : undefined}
-      aria-label={label}
-    >
-      <span
-        style={{
-          width: size,
-          height: size,
-          borderRadius: '50%',
-          background: colorMap[color],
-          flexShrink: 0,
-        }}
-      />
-      {label && (
-        <span style={{ fontSize: tokens.fontSize.sm, color: tokens.color.textSecondary }}>
-          {label}
-        </span>
-      )}
-    </span>
+      aria-label={status}
+      style={{
+        display: 'inline-block',
+        width: size,
+        height: size,
+        borderRadius: 'var(--radius-full)',
+        background: colorMap[status],
+        flexShrink: 0,
+      }}
+    />
   );
 }

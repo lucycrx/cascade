@@ -1,5 +1,4 @@
 import { ReactNode } from 'react';
-import { tokens } from './tokens';
 
 interface EmptyStateProps {
   icon?: ReactNode;
@@ -16,34 +15,28 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: tokens.space.xxxl,
+        padding: 'var(--space-3xl) var(--space-xl)',
         textAlign: 'center',
-        color: tokens.color.textTertiary,
+        color: 'var(--color-text-tertiary)',
       }}
     >
-      {icon && <div style={{ marginBottom: tokens.space.lg, opacity: 0.5 }}>{icon}</div>}
+      {icon && <div style={{ marginBottom: 'var(--space-lg)', opacity: 0.5 }}>{icon}</div>}
       <h3
         style={{
-          fontSize: tokens.fontSize.lg,
-          fontWeight: tokens.fontWeight.semibold,
-          color: tokens.color.textSecondary,
-          margin: 0,
+          fontSize: 'var(--font-size-lg)',
+          fontWeight: 'var(--font-weight-semibold)' as 'normal',
+          color: 'var(--color-text-secondary)',
+          marginBottom: 'var(--space-sm)',
         }}
       >
         {title}
       </h3>
       {description && (
-        <p
-          style={{
-            fontSize: tokens.fontSize.sm,
-            marginTop: tokens.space.sm,
-            maxWidth: 360,
-          }}
-        >
+        <p style={{ fontSize: 'var(--font-size-sm)', maxWidth: 360, marginBottom: 'var(--space-lg)' }}>
           {description}
         </p>
       )}
-      {action && <div style={{ marginTop: tokens.space.lg }}>{action}</div>}
+      {action}
     </div>
   );
 }

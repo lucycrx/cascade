@@ -1,41 +1,41 @@
-import { InputHTMLAttributes } from 'react';
 import { Search } from 'lucide-react';
-import { tokens } from './tokens';
+import { InputHTMLAttributes } from 'react';
 
-interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {
   onSearch?: (value: string) => void;
 }
 
-export function SearchInput({ style, onSearch, onChange, ...props }: SearchInputProps) {
+export function SearchInput({ onSearch, style, ...props }: SearchInputProps) {
   return (
-    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+    <div
+      style={{
+        position: 'relative',
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
       <Search
         size={16}
         style={{
           position: 'absolute',
-          left: tokens.space.md,
-          color: tokens.color.textTertiary,
+          left: 'var(--space-md)',
+          color: 'var(--color-text-tertiary)',
           pointerEvents: 'none',
         }}
       />
       <input
         type="search"
+        onChange={(e) => onSearch?.(e.target.value)}
         style={{
-          padding: `${tokens.space.sm} ${tokens.space.md}`,
-          paddingLeft: `calc(${tokens.space.md} + 16px + ${tokens.space.sm})`,
-          border: `1px solid ${tokens.color.borderDefault}`,
-          borderRadius: tokens.radius.full,
-          fontSize: tokens.fontSize.sm,
-          color: tokens.color.textPrimary,
-          background: tokens.color.bgPrimary,
-          outline: 'none',
           width: '100%',
-          minWidth: 200,
+          padding: 'var(--space-sm) var(--space-md) var(--space-sm) 36px',
+          border: '1px solid var(--color-border-default)',
+          borderRadius: 'var(--radius-md)',
+          fontSize: 'var(--font-size-md)',
+          color: 'var(--color-text-primary)',
+          background: 'var(--color-bg-primary)',
+          outline: 'none',
           ...style,
-        }}
-        onChange={(e) => {
-          onChange?.(e);
-          onSearch?.(e.target.value);
         }}
         {...props}
       />
