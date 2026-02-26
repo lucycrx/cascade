@@ -1,19 +1,18 @@
-import { DataSourceType } from '../types';
 import { BarChart3, FileText, MessageSquare } from 'lucide-react';
-import { tokens } from '../design-system';
-
-const iconMap: Record<DataSourceType, typeof BarChart3> = {
-  dashboard: BarChart3,
-  'meeting-notes': FileText,
-  chat: MessageSquare,
-};
+import { DataSourceType } from '../types';
 
 interface DataSourceIconProps {
   type: DataSourceType;
   size?: number;
 }
 
-export function DataSourceIcon({ type, size = 18 }: DataSourceIconProps) {
-  const Icon = iconMap[type];
-  return <Icon size={size} style={{ color: tokens.color.textSecondary }} />;
+const icons: Record<DataSourceType, typeof BarChart3> = {
+  dashboard: BarChart3,
+  'meeting-notes': FileText,
+  chat: MessageSquare,
+};
+
+export function DataSourceIcon({ type, size = 16 }: DataSourceIconProps) {
+  const Icon = icons[type];
+  return <Icon size={size} style={{ color: 'var(--color-text-secondary)' }} />;
 }

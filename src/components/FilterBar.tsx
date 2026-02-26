@@ -1,73 +1,73 @@
-import { tokens, SearchInput, Select } from '../design-system';
-import { Stack } from '../design-system/Stack';
-
-export interface FilterOption {
-  label: string;
-  value: string;
-}
-
-export interface FilterConfig {
-  id: string;
-  label: string;
-  options: FilterOption[];
-  value: string;
-}
+import { SearchInput, Select } from '../design-system';
+import { Stack } from '../design-system';
+import { workstreams } from '../data/mockData';
+import { EventType } from '../types';
 
 interface FilterBarProps {
-  filters: FilterConfig[];
-  searchValue: string;
+  search: string;
   onSearchChange: (value: string) => void;
-  onFilterChange: (filterId: string, value: string) => void;
-  searchPlaceholder?: string;
+  workstreamFilter: string;
+  onWorkstreamChange: (value: string) => void;
+  typeFilter?: string;
+  onTypeChange?: (value: string) => void;
+  statusFilter?: string;
+  onStatusChange?: (value: string) => void;
+  statusOptions?: { value: string; label: string }[];
 }
 
+const eventTypeOptions = [
+  { value: '', label: 'All types' },
+  { value: 'milestone', label: 'Milestone' },
+  { value: 'blocker', label: 'Blocker' },
+  { value: 'risk', label: 'Risk' },
+  { value: 'decision', label: 'Decision' },
+];
+
 export function FilterBar({
-  filters,
-  searchValue,
+  search,
   onSearchChange,
-  onFilterChange,
-  searchPlaceholder = 'Search...',
+  workstreamFilter,
+  onWorkstreamChange,
+  typeFilter,
+  onTypeChange,
+  statusFilter,
+  onStatusChange,
+  statusOptions,
 }: FilterBarProps) {
+  const wsOptions = [
+    { value: '', label: 'All workstreams' },
+    ...workstreams.map((ws) => ({ value: ws.id, label: ws.name })),
+  ];
+
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: tokens.space.md,
-        padding: `${tokens.space.md} ${tokens.space.lg}`,
-        background: tokens.color.bgPrimary,
-        border: `1px solid ${tokens.color.borderSubtle}`,
-        borderRadius: tokens.radius.md,
-        flexWrap: 'wrap',
-      }}
-    >
-      <SearchInput
-        value={searchValue}
-        onSearch={onSearchChange}
-        placeholder={searchPlaceholder}
-        style={{ minWidth: 220 }}
+    <Stack direction="row" gap="md" align="center" wrap style={{ marginBottom: 'var(--space-lg)' }}>
+      <div style={{ minWidth: 220 }}>
+        <SearchInput
+          placeholder="Search..."
+          value={search}
+          onSearch={onSearchChange}
+          onChange={(e) => onSearchChange(e.target.value)}
+        />
+      </div>
+      <Select
+        options={wsOptions}
+        value={workstreamFilter}
+        onChange={(e) => onWorkstreamChange(e.target.value)}
       />
-      <Stack direction="row" gap={tokens.space.sm} wrap>
-        {filters.map((filter) => (
-          <Select
-            key={filter.id}
-            value={filter.value}
-            onChange={(e) => onFilterChange(filter.id, e.target.value)}
-            style={{
-              padding: `${tokens.space.xs} ${tokens.space.sm}`,
-              fontSize: tokens.fontSize.sm,
-              minWidth: 120,
-            }}
-          >
-            <option value="">{filter.label}</option>
-            {filter.options.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </Select>
-        ))}
-      </Stack>
-    </div>
+      {onTypeChange && (
+        <Select
+          options={eventTypeOptions}
+          value={typeFilter || ''}
+          onChange={(e) => onTypeChange(e.target.value)}
+        />
+      )}
+      {onStatusChange && statusOptions && (
+        <Select
+          options={statusOptions}
+          value={statusFilter || ''}
+          onChange={(e) => onStatusChange(e.target.value)}
+        />
+      )}
+    </Stack>
   );
 }

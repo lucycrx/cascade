@@ -1,25 +1,27 @@
-import { tokens, StatusDot } from '../design-system';
-
-type SyncStatus = 'connected' | 'syncing' | 'error';
-
-const syncConfig: Record<SyncStatus, { label: string; color: 'success' | 'warning' | 'error' }> = {
-  connected: { label: 'Connected', color: 'success' },
-  syncing: { label: 'Syncing...', color: 'warning' },
-  error: { label: 'Error', color: 'error' },
-};
-
 interface SyncStatusIndicatorProps {
-  status: SyncStatus;
+  status: 'connected' | 'syncing' | 'error';
 }
 
+const config: Record<string, { label: string; color: string }> = {
+  connected: { label: 'Connected', color: 'var(--color-status-success)' },
+  syncing: { label: 'Syncing...', color: 'var(--color-status-warning)' },
+  error: { label: 'Error', color: 'var(--color-status-error)' },
+};
+
 export function SyncStatusIndicator({ status }: SyncStatusIndicatorProps) {
-  const config = syncConfig[status];
+  const { label, color } = config[status];
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: tokens.space.xs }}>
-      <StatusDot color={config.color} size={6} />
-      <span style={{ fontSize: tokens.fontSize.xs, color: tokens.color.textSecondary }}>
-        {config.label}
-      </span>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-xs)', fontSize: 'var(--font-size-xs)' }}>
+      <span
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: 'var(--radius-full)',
+          background: color,
+          display: 'inline-block',
+        }}
+      />
+      <span style={{ color: 'var(--color-text-secondary)' }}>{label}</span>
     </span>
   );
 }

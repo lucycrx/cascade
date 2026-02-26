@@ -1,41 +1,50 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-interface UseFilteredDataOptions<T> {
-  data: T[];
-  searchFields: (keyof T)[];
+interface FilterOptions {
+  search: string;
+  workstreamId: string;
+  type?: string;
+  status?: string;
 }
 
-export function useFilteredData<T>({ data, searchFields }: UseFilteredDataOptions<T>) {
-  const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<Record<string, string>>({});
-
-  const setFilter = (key: string, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const filtered = useMemo(() => {
+export function useFilteredData<T>(
+  data: T[],
+  filters: FilterOptions,
+  config: {
+    searchFields: (keyof T)[];
+    workstreamField?: keyof T;
+    typeField?: keyof T;
+    statusField?: keyof T;
+  },
+): T[] {
+  return useMemo(() => {
     return data.filter((item) => {
-      // Search filter
-      if (search) {
-        const query = search.toLowerCase();
-        const matches = searchFields.some((field) => {
-          const val = item[field];
-          if (typeof val === 'string') return val.toLowerCase().includes(query);
+      if (filters.workstreamId && config.workstreamField) {
+        const wsValue = item[config.workstreamField];
+        if (Array.isArray(wsValue)) {
+          if (!wsValue.includes(filters.workstreamId)) return false;
+        } else if (wsValue !== filters.workstreamId) {
           return false;
-        });
-        if (!matches) return false;
+        }
       }
 
-      // Dynamic filters
-      for (const [key, value] of Object.entries(filters)) {
-        if (!value) continue;
-        const itemValue = (item as Record<string, unknown>)[key];
-        if (typeof itemValue === 'string' && itemValue !== value) return false;
+      if (filters.type && config.typeField) {
+        if (item[config.typeField] !== filters.type) return false;
+      }
+
+      if (filters.status && config.statusField) {
+        if (item[config.statusField] !== filters.status) return false;
+      }
+
+      if (filters.search) {
+        const searchLower = filters.search.toLowerCase();
+        return config.searchFields.some((field) => {
+          const value = item[field];
+          return typeof value === 'string' && value.toLowerCase().includes(searchLower);
+        });
       }
 
       return true;
     });
-  }, [data, search, searchFields, filters]);
-
-  return { filtered, search, setSearch, filters, setFilter };
+  }, [data, filters, config]);
 }
