@@ -11,36 +11,22 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
     <div
       style={{
         display: 'flex',
-        alignItems: 'flex-start',
         justifyContent: 'space-between',
+        alignItems: 'flex-start',
         marginBottom: 'var(--space-xl)',
       }}
     >
       <div>
-        <h1
-          style={{
-            fontSize: 'var(--font-size-2xl)',
-            fontWeight: 'var(--font-weight-bold)' as 'normal',
-            color: 'var(--color-text-primary)',
-            margin: 0,
-            lineHeight: 'var(--line-height-tight)',
-          }}
-        >
+        <h1 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700, color: 'var(--color-text-primary)', margin: 0, lineHeight: 1.2 }}>
           {title}
         </h1>
         {description && (
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--space-xs)',
-            }}
-          >
+          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-xs)' }}>
             {description}
           </p>
         )}
       </div>
-      {actions && <div style={{ display: 'flex', gap: 'var(--space-sm)', alignItems: 'center' }}>{actions}</div>}
+      {actions && <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>{actions}</div>}
     </div>
   );
 }

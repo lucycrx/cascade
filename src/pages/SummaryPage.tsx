@@ -1,364 +1,639 @@
-import { useState, useMemo } from 'react';
-import { Card, Stack, Badge, ProgressBar } from '../design-system';
-import { Button } from '../design-system';
+import { useState } from 'react';
+import { Card, Badge, ProgressBar, Stack } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { FilterBar } from '../components/FilterBar';
 import { EventTypeBadge } from '../components/EventTypeBadge';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
-import { TrendIndicator } from '../components/TrendIndicator';
-import { TimeAgo } from '../components/TimeAgo';
 import { CommentThread } from '../components/CommentThread';
-import { StatusDot } from '../design-system';
+import { TimeAgo } from '../components/TimeAgo';
+import { TrendIndicator } from '../components/TrendIndicator';
+import { workstreams, timelineEvents, goals, programMilestones } from '../data/mockData';
+import { TimelineEvent, EventType } from '../types';
 import { Flag } from 'lucide-react';
-import {
-  workstreams,
-  timelineEvents,
-  goals,
-  programMilestones,
-} from '../data/mockData';
-import { TimelineEvent } from '../types';
 
-type ViewMode = 'feed' | 'gantt';
+// ===== Color map for workstreams =====
+const workstreamColors: Record<string, string> = {
+  'ws-platform': '#4f46e5',
+  'ws-mobile': '#0891b2',
+  'ws-data': '#16a34a',
+  'ws-design': '#d97706',
+};
 
-export default function SummaryPage() {
-  const [viewMode, setViewMode] = useState<ViewMode>('feed');
-  const [search, setSearch] = useState('');
-  const [workstreamFilter, setWorkstreamFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
-  const [expandedEvent, setExpandedEvent] = useState<string | null>(null);
-  const [eventComments, setEventComments] = useState(() => {
-    const map: Record<string, TimelineEvent['comments']> = {};
-    timelineEvents.forEach((e) => { map[e.id] = [...e.comments]; });
-    return map;
-  });
+function getWorkstreamName(id: string): string {
+  return workstreams.find((ws) => ws.id === id)?.name ?? id;
+}
 
-  const filteredEvents = useMemo(() => {
-    return timelineEvents
-      .filter((ev) => {
-        if (workstreamFilter && ev.workstreamId !== workstreamFilter) return false;
-        if (typeFilter && ev.type !== typeFilter) return false;
-        if (search) {
-          const s = search.toLowerCase();
-          return ev.title.toLowerCase().includes(s) || ev.description.toLowerCase().includes(s);
-        }
-        return true;
-      })
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [search, workstreamFilter, typeFilter]);
+// ===== Milestone status badge variant =====
+function milestoneVariant(status: string): 'success' | 'warning' | 'error' {
+  if (status === 'completed') return 'success';
+  if (status === 'missed') return 'error';
+  return 'warning';
+}
 
-  const addComment = (eventId: string, content: string) => {
-    setEventComments((prev) => ({
-      ...prev,
-      [eventId]: [
-        ...(prev[eventId] || []),
-        { id: `c-${Date.now()}`, author: 'You', content, timestamp: new Date().toISOString() },
-      ],
-    }));
+// ===== Gantt helpers =====
+function getWeekColumns(): { label: string; start: Date; end: Date }[] {
+  const weeks: { label: string; start: Date; end: Date }[] = [];
+  const anchor = new Date('2026-01-12T00:00:00Z');
+  for (let i = 0; i < 8; i++) {
+    const start = new Date(anchor.getTime() + i * 7 * 86400000);
+    const end = new Date(start.getTime() + 6 * 86400000);
+    const label = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    weeks.push({ label, start, end });
+  }
+  return weeks;
+}
+
+function eventTypeColor(type: EventType): string {
+  const map: Record<EventType, string> = {
+    milestone: 'var(--color-status-success)',
+    blocker: 'var(--color-status-error)',
+    risk: 'var(--color-status-warning)',
+    decision: 'var(--color-interactive-primary)',
   };
+  return map[type];
+}
 
-  // Gantt: group by workstream, columns = weeks
-  const ganttWeeks = useMemo(() => {
-    const weeks: string[] = [];
-    const start = new Date('2026-01-12');
-    for (let i = 0; i < 8; i++) {
-      const d = new Date(start);
-      d.setDate(d.getDate() + i * 7);
-      weeks.push(d.toISOString().slice(0, 10));
-    }
-    return weeks;
-  }, []);
+// ===== WorkstreamSidebar =====
+function WorkstreamSidebar() {
+  return (
+    <Stack gap="sm">
+      <h3
+        style={{
+          fontSize: 'var(--font-size-md)',
+          fontWeight: 'var(--font-weight-semibold)' as unknown as number,
+          color: 'var(--color-text-primary)',
+          margin: 0,
+        }}
+      >
+        Workstreams
+      </h3>
+      {workstreams.map((ws) => (
+        <Card key={ws.id} padding="sm">
+          <Stack gap="xs">
+            <Stack direction="row" gap="sm" align="center" justify="space-between">
+              <span
+                style={{
+                  fontSize: 'var(--font-size-sm)',
+                  fontWeight: 'var(--font-weight-semibold)' as unknown as number,
+                  color: 'var(--color-text-primary)',
+                }}
+              >
+                {ws.name}
+              </span>
+              <WorkstreamStatusBadge status={ws.status} />
+            </Stack>
+            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+              Lead: {ws.lead}
+            </span>
+          </Stack>
+        </Card>
+      ))}
+    </Stack>
+  );
+}
 
-  const getWeekIndex = (date: string) => {
-    const d = new Date(date);
-    for (let i = ganttWeeks.length - 1; i >= 0; i--) {
-      if (d >= new Date(ganttWeeks[i])) return i;
-    }
-    return 0;
+// ===== GoalsSidebar =====
+function GoalsSidebar() {
+  return (
+    <Stack gap="sm">
+      <h3
+        style={{
+          fontSize: 'var(--font-size-md)',
+          fontWeight: 'var(--font-weight-semibold)' as unknown as number,
+          color: 'var(--color-text-primary)',
+          margin: 0,
+        }}
+      >
+        Goals
+      </h3>
+      {goals.map((goal) => {
+        const pct = Math.min(100, (goal.current / goal.target) * 100);
+        return (
+          <Card key={goal.id} padding="sm">
+            <Stack gap="xs">
+              <Stack direction="row" gap="sm" align="center" justify="space-between">
+                <span
+                  style={{
+                    fontSize: 'var(--font-size-sm)',
+                    fontWeight: 'var(--font-weight-medium)' as unknown as number,
+                    color: 'var(--color-text-primary)',
+                  }}
+                >
+                  {goal.name}
+                </span>
+                <TrendIndicator trend={goal.trend} size={14} />
+              </Stack>
+              <ProgressBar value={goal.current} max={goal.target} size="sm" />
+              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
+                {goal.current}{goal.unit === '%' ? '%' : ` ${goal.unit}`} / {goal.target}
+                {goal.unit === '%' ? '%' : ` ${goal.unit}`} ({Math.round(pct)}%)
+              </span>
+            </Stack>
+          </Card>
+        );
+      })}
+    </Stack>
+  );
+}
+
+// ===== MilestonesSidebar =====
+function MilestonesSidebar() {
+  return (
+    <Stack gap="sm">
+      <h3
+        style={{
+          fontSize: 'var(--font-size-md)',
+          fontWeight: 'var(--font-weight-semibold)' as unknown as number,
+          color: 'var(--color-text-primary)',
+          margin: 0,
+        }}
+      >
+        Program Milestones
+      </h3>
+      {programMilestones.map((ms) => (
+        <Card key={ms.id} padding="sm">
+          <Stack direction="row" gap="sm" align="center">
+            <Flag
+              size={16}
+              style={{
+                color:
+                  ms.status === 'completed'
+                    ? 'var(--color-status-success)'
+                    : ms.status === 'missed'
+                      ? 'var(--color-status-error)'
+                      : 'var(--color-status-warning)',
+                flexShrink: 0,
+              }}
+            />
+            <Stack gap="xs" style={{ flex: 1 }}>
+              <Stack direction="row" gap="sm" align="center" justify="space-between">
+                <span
+                  style={{
+                    fontSize: 'var(--font-size-sm)',
+                    fontWeight: 'var(--font-weight-medium)' as unknown as number,
+                    color: 'var(--color-text-primary)',
+                  }}
+                >
+                  {ms.title}
+                </span>
+                <Badge variant={milestoneVariant(ms.status)} size="sm">
+                  {ms.status.charAt(0).toUpperCase() + ms.status.slice(1)}
+                </Badge>
+              </Stack>
+              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
+                Target:{' '}
+                {new Date(ms.targetDate).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </span>
+            </Stack>
+          </Stack>
+        </Card>
+      ))}
+    </Stack>
+  );
+}
+
+// ===== GanttView =====
+function GanttView({ events }: { events: TimelineEvent[] }) {
+  const weeks = getWeekColumns();
+
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      {/* Header row */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `140px repeat(${weeks.length}, 1fr)`,
+          gap: '1px',
+          background: 'var(--color-border-subtle)',
+          borderRadius: 'var(--radius-md)',
+          overflow: 'hidden',
+          marginBottom: 'var(--space-xs)',
+        }}
+      >
+        <div
+          style={{
+            padding: 'var(--space-sm)',
+            background: 'var(--color-bg-secondary)',
+            fontSize: 'var(--font-size-xs)',
+            fontWeight: 'var(--font-weight-semibold)' as unknown as number,
+            color: 'var(--color-text-secondary)',
+          }}
+        >
+          Workstream
+        </div>
+        {weeks.map((week) => (
+          <div
+            key={week.label}
+            style={{
+              padding: 'var(--space-sm)',
+              background: 'var(--color-bg-secondary)',
+              fontSize: 'var(--font-size-xs)',
+              fontWeight: 'var(--font-weight-medium)' as unknown as number,
+              color: 'var(--color-text-secondary)',
+              textAlign: 'center',
+            }}
+          >
+            {week.label}
+          </div>
+        ))}
+      </div>
+
+      {/* Workstream rows */}
+      {workstreams.map((ws) => {
+        const wsEvents = events.filter((e) => e.workstreamId === ws.id);
+        return (
+          <div
+            key={ws.id}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: `140px repeat(${weeks.length}, 1fr)`,
+              gap: '1px',
+              background: 'var(--color-border-subtle)',
+              marginBottom: '1px',
+            }}
+          >
+            {/* Workstream label */}
+            <div
+              style={{
+                padding: 'var(--space-sm)',
+                background: 'var(--color-bg-primary)',
+                fontSize: 'var(--font-size-sm)',
+                fontWeight: 'var(--font-weight-medium)' as unknown as number,
+                color: 'var(--color-text-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--space-xs)',
+              }}
+            >
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 'var(--radius-full)',
+                  background: workstreamColors[ws.id] ?? 'var(--color-text-tertiary)',
+                  flexShrink: 0,
+                }}
+              />
+              {ws.name}
+            </div>
+
+            {/* Week cells */}
+            {weeks.map((week) => {
+              const cellEvents = wsEvents.filter((e) => {
+                const d = new Date(e.date);
+                return d >= week.start && d <= week.end;
+              });
+              return (
+                <div
+                  key={week.label}
+                  style={{
+                    padding: 'var(--space-xs)',
+                    background: 'var(--color-bg-primary)',
+                    minHeight: 40,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 'var(--space-xs)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {cellEvents.map((ev) => (
+                    <div
+                      key={ev.id}
+                      title={ev.title}
+                      style={{
+                        width: 12,
+                        height: 12,
+                        borderRadius: 'var(--radius-full)',
+                        background: eventTypeColor(ev.type),
+                        cursor: 'default',
+                        flexShrink: 0,
+                      }}
+                    />
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+
+      {/* Legend */}
+      <div
+        style={{
+          display: 'flex',
+          gap: 'var(--space-lg)',
+          marginTop: 'var(--space-md)',
+          padding: 'var(--space-sm) 0',
+        }}
+      >
+        {(['milestone', 'decision', 'risk', 'blocker'] as EventType[]).map((type) => (
+          <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
+            <span
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: 'var(--radius-full)',
+                background: eventTypeColor(type),
+              }}
+            />
+            <span
+              style={{
+                fontSize: 'var(--font-size-xs)',
+                color: 'var(--color-text-secondary)',
+                textTransform: 'capitalize',
+              }}
+            >
+              {type}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ===== TimelineFeed =====
+function TimelineFeed({
+  events,
+  onAddComment,
+}: {
+  events: TimelineEvent[];
+  onAddComment: (eventId: string, content: string) => void;
+}) {
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   return (
-    <div>
-      <PageHeader
-        title="Project Atlas"
-        description="Internal developer tooling revamp"
-        actions={
-          <Stack direction="row" gap="xs">
-            <Button
-              variant={viewMode === 'feed' ? 'primary' : 'secondary'}
-              size="sm"
-              onClick={() => setViewMode('feed')}
-            >
-              Feed
-            </Button>
-            <Button
-              variant={viewMode === 'gantt' ? 'primary' : 'secondary'}
-              size="sm"
-              onClick={() => setViewMode('gantt')}
-            >
-              Gantt
-            </Button>
-          </Stack>
-        }
+    <div style={{ position: 'relative', paddingLeft: 'var(--space-xl)' }}>
+      {/* Vertical timeline line */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 11,
+          top: 0,
+          bottom: 0,
+          width: 2,
+          background: 'var(--color-border-subtle)',
+        }}
       />
 
-      <FilterBar
-        search={search}
-        onSearchChange={setSearch}
-        workstreamFilter={workstreamFilter}
-        onWorkstreamChange={setWorkstreamFilter}
-        typeFilter={typeFilter}
-        onTypeChange={setTypeFilter}
-      />
-
-      <div style={{ display: 'flex', gap: 'var(--space-xl)' }}>
-        {/* Main content area */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {viewMode === 'feed' ? (
-            <div style={{ position: 'relative', paddingLeft: 'var(--space-xl)' }}>
-              {/* Vertical timeline line */}
+      <Stack gap="lg">
+        {events.map((event) => {
+          const expanded = expandedIds.has(event.id);
+          const commentCount = event.comments.length;
+          return (
+            <div key={event.id} style={{ position: 'relative' }}>
+              {/* Dot on timeline */}
               <div
                 style={{
                   position: 'absolute',
-                  left: 11,
-                  top: 0,
-                  bottom: 0,
-                  width: 2,
-                  background: 'var(--color-border-subtle)',
+                  left: 'calc(-1 * var(--space-xl) + 5px)',
+                  top: 'var(--space-md)',
+                  width: 12,
+                  height: 12,
+                  borderRadius: 'var(--radius-full)',
+                  background: eventTypeColor(event.type),
+                  border: '2px solid var(--color-bg-primary)',
+                  zIndex: 1,
                 }}
               />
 
-              {/* Program milestones */}
-              {programMilestones
-                .filter((pm) => !workstreamFilter && !typeFilter)
-                .sort((a, b) => new Date(b.targetDate).getTime() - new Date(a.targetDate).getTime())
-                .map((pm) => {
-                  const isPast = new Date(pm.targetDate) < new Date('2026-02-25');
-                  if (isPast && filteredEvents.length > 0 && new Date(pm.targetDate) < new Date(filteredEvents[0].date)) return null;
-                  return (
-                    <div key={pm.id} style={{ position: 'relative', marginBottom: 'var(--space-lg)' }}>
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: -21,
-                          top: 14,
-                          width: 22,
-                          height: 22,
-                          borderRadius: 'var(--radius-full)',
-                          background: pm.status === 'completed' ? 'var(--color-status-success)' : 'var(--color-interactive-primary)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <Flag size={12} color="#fff" />
-                      </div>
-                      <Card padding="md" style={{ borderLeft: '3px solid var(--color-interactive-primary)' }}>
-                        <Stack direction="row" align="center" gap="sm">
-                          <Badge variant={pm.status === 'completed' ? 'success' : 'info'} size="sm">
-                            {pm.status === 'completed' ? 'Completed' : 'Upcoming'}
-                          </Badge>
-                          <span style={{ fontWeight: 600, fontSize: 'var(--font-size-md)' }}>
-                            {pm.title}
-                          </span>
-                          <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', marginLeft: 'auto' }}>
-                            {new Date(pm.targetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                          </span>
-                        </Stack>
-                      </Card>
-                    </div>
-                  );
-                })}
+              <Card padding="md" hoverable>
+                <Stack gap="sm">
+                  {/* Top row: badges and time */}
+                  <Stack direction="row" gap="sm" align="center" wrap>
+                    <EventTypeBadge type={event.type} />
+                    <Badge variant="default" size="sm">
+                      {getWorkstreamName(event.workstreamId)}
+                    </Badge>
+                    <div style={{ flex: 1 }} />
+                    <TimeAgo date={event.date} />
+                  </Stack>
 
-              {/* Timeline events */}
-              {filteredEvents.map((ev) => {
-                const ws = workstreams.find((w) => w.id === ev.workstreamId);
-                const isExpanded = expandedEvent === ev.id;
-                return (
-                  <div key={ev.id} style={{ position: 'relative', marginBottom: 'var(--space-lg)' }}>
-                    <div
+                  {/* Title */}
+                  <h4
+                    style={{
+                      fontSize: 'var(--font-size-md)',
+                      fontWeight: 'var(--font-weight-semibold)' as unknown as number,
+                      color: 'var(--color-text-primary)',
+                      margin: 0,
+                    }}
+                  >
+                    {event.title}
+                  </h4>
+
+                  {/* Description */}
+                  <p
+                    style={{
+                      fontSize: 'var(--font-size-sm)',
+                      color: 'var(--color-text-secondary)',
+                      margin: 0,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {event.description}
+                  </p>
+
+                  {/* Expandable comments section */}
+                  <div>
+                    <button
+                      onClick={() => toggleExpanded(event.id)}
                       style={{
-                        position: 'absolute',
-                        left: -17,
-                        top: 18,
-                        width: 10,
-                        height: 10,
-                        borderRadius: 'var(--radius-full)',
-                        background: 'var(--color-bg-primary)',
-                        border: '2px solid var(--color-border-default)',
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        cursor: 'pointer',
+                        fontSize: 'var(--font-size-xs)',
+                        color: 'var(--color-interactive-primary)',
+                        fontWeight: 'var(--font-weight-medium)' as unknown as number,
                       }}
-                    />
-                    <Card
-                      padding="md"
-                      hoverable
-                      onClick={() => setExpandedEvent(isExpanded ? null : ev.id)}
                     >
-                      <Stack gap="sm">
-                        <Stack direction="row" align="center" gap="sm" wrap>
-                          <EventTypeBadge type={ev.type} />
-                          {ws && <Badge variant="default" size="sm">{ws.name}</Badge>}
-                          <TimeAgo date={ev.date} />
-                        </Stack>
-                        <h3 style={{ fontSize: 'var(--font-size-md)', fontWeight: 600, margin: 0 }}>
-                          {ev.title}
-                        </h3>
-                        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', margin: 0 }}>
-                          {ev.description}
-                        </p>
-                        {isExpanded && (eventComments[ev.id]?.length > 0 || true) && (
-                          <div style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-md)', marginTop: 'var(--space-sm)' }}>
-                            <CommentThread
-                              comments={eventComments[ev.id] || []}
-                              onAddComment={(content) => addComment(ev.id, content)}
-                            />
-                          </div>
-                        )}
-                      </Stack>
-                    </Card>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            /* Gantt view */
-            <Card padding="lg">
-              <div style={{ overflowX: 'auto' }}>
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: `120px repeat(${ganttWeeks.length}, 1fr)`,
-                  gap: 1,
-                  minWidth: 600,
-                }}>
-                  {/* Header row */}
-                  <div style={{ padding: 'var(--space-sm)', fontWeight: 600, fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-                    Workstream
-                  </div>
-                  {ganttWeeks.map((w) => (
-                    <div key={w} style={{
-                      padding: 'var(--space-sm)',
-                      fontSize: 'var(--font-size-xs)',
-                      color: 'var(--color-text-tertiary)',
-                      textAlign: 'center',
-                      borderBottom: '1px solid var(--color-border-subtle)',
-                    }}>
-                      {new Date(w).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    </div>
-                  ))}
+                      {expanded
+                        ? 'Hide comments'
+                        : commentCount > 0
+                          ? `Show ${commentCount} comment${commentCount > 1 ? 's' : ''}`
+                          : 'Add comment'}
+                    </button>
 
-                  {/* Workstream rows */}
-                  {workstreams
-                    .filter((ws) => !workstreamFilter || ws.id === workstreamFilter)
-                    .map((ws) => {
-                      const wsEvents = filteredEvents.filter((e) => e.workstreamId === ws.id);
-                      return (
-                        <div key={ws.id} style={{ display: 'contents' }}>
-                          <div style={{
-                            padding: 'var(--space-sm)',
-                            fontSize: 'var(--font-size-sm)',
-                            fontWeight: 500,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'var(--space-xs)',
-                            borderBottom: '1px solid var(--color-border-subtle)',
-                          }}>
-                            <StatusDot status={ws.status} size={6} />
-                            {ws.name}
-                          </div>
-                          {ganttWeeks.map((week, colIdx) => {
-                            const eventsInWeek = wsEvents.filter((e) => getWeekIndex(e.date) === colIdx);
-                            return (
-                              <div key={week} style={{
-                                padding: 'var(--space-xs)',
-                                borderBottom: '1px solid var(--color-border-subtle)',
-                                borderLeft: '1px solid var(--color-border-subtle)',
-                                minHeight: 36,
-                                display: 'flex',
-                                gap: 2,
-                                flexWrap: 'wrap',
-                                alignItems: 'center',
-                              }}>
-                                {eventsInWeek.map((e) => (
-                                  <div
-                                    key={e.id}
-                                    title={e.title}
-                                    style={{
-                                      width: 8,
-                                      height: 8,
-                                      borderRadius: 'var(--radius-full)',
-                                      background: e.type === 'milestone' ? 'var(--color-status-success)'
-                                        : e.type === 'blocker' ? 'var(--color-status-error)'
-                                        : e.type === 'risk' ? 'var(--color-status-warning)'
-                                        : 'var(--color-interactive-primary)',
-                                    }}
-                                  />
-                                ))}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            </Card>
+                    {expanded && (
+                      <div style={{ marginTop: 'var(--space-sm)' }}>
+                        <CommentThread
+                          comments={event.comments}
+                          onAddComment={(content) => onAddComment(event.id, content)}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </Stack>
+              </Card>
+            </div>
+          );
+        })}
+      </Stack>
+    </div>
+  );
+}
+
+// ===== Main component =====
+export function SummaryPage() {
+  const [view, setView] = useState<'feed' | 'gantt'>('feed');
+  const [events, setEvents] = useState<TimelineEvent[]>(timelineEvents);
+  const [searchValue, setSearchValue] = useState('');
+  const [workstreamFilter, setWorkstreamFilter] = useState('');
+  const [eventTypeFilter, setEventTypeFilter] = useState('');
+
+  // Filter configuration is handled via individual FilterBar props
+
+  // Apply filters
+  const filteredEvents = events.filter((event) => {
+    if (workstreamFilter && event.workstreamId !== workstreamFilter) return false;
+    if (eventTypeFilter && event.type !== eventTypeFilter) return false;
+    if (searchValue) {
+      const query = searchValue.toLowerCase();
+      return (
+        event.title.toLowerCase().includes(query) ||
+        event.description.toLowerCase().includes(query)
+      );
+    }
+    return true;
+  });
+
+  // Sort events by date descending
+  const sortedEvents = [...filteredEvents].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
+
+  // Add comment handler
+  const handleAddComment = (eventId: string, content: string) => {
+    setEvents((prev) =>
+      prev.map((event) => {
+        if (event.id !== eventId) return event;
+        return {
+          ...event,
+          comments: [
+            ...event.comments,
+            {
+              id: `c-new-${Date.now()}`,
+              author: 'You',
+              content,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        };
+      }),
+    );
+  };
+
+  // View toggle buttons
+  const viewToggle = (
+    <div
+      style={{
+        display: 'flex',
+        background: 'var(--color-bg-tertiary)',
+        borderRadius: 'var(--radius-md)',
+        padding: 2,
+      }}
+    >
+      <button
+        onClick={() => setView('feed')}
+        style={{
+          padding: 'var(--space-xs) var(--space-md)',
+          borderRadius: 'var(--radius-sm)',
+          border: 'none',
+          fontSize: 'var(--font-size-sm)',
+          fontWeight: 'var(--font-weight-medium)' as unknown as number,
+          cursor: 'pointer',
+          background: view === 'feed' ? 'var(--color-bg-primary)' : 'transparent',
+          color: view === 'feed' ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+          transition: 'background 150ms ease, color 150ms ease',
+        }}
+      >
+        Feed
+      </button>
+      <button
+        onClick={() => setView('gantt')}
+        style={{
+          padding: 'var(--space-xs) var(--space-md)',
+          borderRadius: 'var(--radius-sm)',
+          border: 'none',
+          fontSize: 'var(--font-size-sm)',
+          fontWeight: 'var(--font-weight-medium)' as unknown as number,
+          cursor: 'pointer',
+          background: view === 'gantt' ? 'var(--color-bg-primary)' : 'transparent',
+          color: view === 'gantt' ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+          transition: 'background 150ms ease, color 150ms ease',
+        }}
+      >
+        Gantt
+      </button>
+    </div>
+  );
+
+  return (
+    <Stack gap="lg" style={{ height: '100%' }}>
+      {/* Header with view toggle */}
+      <PageHeader
+        title="Program Summary"
+        description="Timeline of events, workstream status, and program health at a glance."
+        actions={viewToggle}
+      />
+
+      {/* Filter bar */}
+      <FilterBar
+        search={searchValue}
+        onSearchChange={setSearchValue}
+        workstreamFilter={workstreamFilter}
+        onWorkstreamChange={setWorkstreamFilter}
+        typeFilter={eventTypeFilter}
+        onTypeChange={setEventTypeFilter}
+      />
+
+      {/* Main grid: timeline + sidebar */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 300px',
+          gap: 'var(--space-xl)',
+          flex: 1,
+          minHeight: 0,
+        }}
+      >
+        {/* Center: Timeline or Gantt */}
+        <div style={{ minWidth: 0, overflowY: 'auto' }}>
+          {view === 'feed' ? (
+            <TimelineFeed events={sortedEvents} onAddComment={handleAddComment} />
+          ) : (
+            <GanttView events={sortedEvents} />
           )}
         </div>
 
-        {/* Right sidebar */}
-        <div style={{ width: 280, flexShrink: 0 }}>
-          {/* Workstreams section */}
-          <h3 style={{
-            fontSize: 'var(--font-size-sm)',
-            fontWeight: 600,
-            color: 'var(--color-text-tertiary)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            marginBottom: 'var(--space-md)',
-          }}>
-            Workstreams
-          </h3>
-          <Stack gap="sm" style={{ marginBottom: 'var(--space-xl)' }}>
-            {workstreams.map((ws) => (
-              <Card key={ws.id} padding="sm">
-                <Stack direction="row" align="center" justify="space-between">
-                  <div>
-                    <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500 }}>{ws.name}</div>
-                    <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{ws.lead}</div>
-                  </div>
-                  <WorkstreamStatusBadge status={ws.status} />
-                </Stack>
-              </Card>
-            ))}
-          </Stack>
-
-          {/* Goals section */}
-          <h3 style={{
-            fontSize: 'var(--font-size-sm)',
-            fontWeight: 600,
-            color: 'var(--color-text-tertiary)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            marginBottom: 'var(--space-md)',
-          }}>
-            Goals
-          </h3>
-          <Stack gap="md">
-            {goals.map((goal) => (
-              <div key={goal.id}>
-                <Stack direction="row" align="center" justify="space-between" style={{ marginBottom: 'var(--space-xs)' }}>
-                  <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500 }}>{goal.name}</span>
-                  <Stack direction="row" align="center" gap="xs">
-                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-                      {goal.current}{goal.unit === '%' ? '%' : ` ${goal.unit}`}
-                    </span>
-                    <TrendIndicator trend={goal.trend} size={12} />
-                  </Stack>
-                </Stack>
-                <ProgressBar value={goal.current} max={goal.target} size="sm" />
-              </div>
-            ))}
-          </Stack>
+        {/* Sidebar */}
+        <div
+          style={{
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--space-xl)',
+          }}
+        >
+          <WorkstreamSidebar />
+          <GoalsSidebar />
+          <MilestonesSidebar />
         </div>
       </div>
-    </div>
+    </Stack>
   );
 }

@@ -76,6 +76,7 @@ export interface Goal {
   current: number;
   unit: string;
   trend: Trend;
+  workstreamIds?: string[];
 }
 
 export interface Workstream {

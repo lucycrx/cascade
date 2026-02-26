@@ -1,4 +1,3 @@
-import { useContext, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -9,8 +8,9 @@ import {
   UserCircle,
   ChevronDown,
 } from 'lucide-react';
-import { UserContext, CurrentUser } from '../App';
-import { Avatar } from '../design-system';
+import { Avatar } from '../design-system/Avatar';
+import { useCurrentUser, MockUser } from '../hooks/useCurrentUser';
+import { useState } from 'react';
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Summary' },
@@ -20,26 +20,35 @@ const navItems = [
   { to: '/archive', icon: Archive, label: 'Archive' },
 ];
 
-const mockUsers: CurrentUser[] = [
-  { id: 'u1', name: 'Sarah Kim', role: 'program-lead' },
-  { id: 'u2', name: 'Alex Chen', role: 'workstream-lead', workstreamId: 'ws-platform' },
-  { id: 'u3', name: 'Jordan Rivera', role: 'workstream-lead', workstreamId: 'ws-mobile' },
-];
-
 export function Sidebar() {
-  const { currentUser, setCurrentUser } = useContext(UserContext);
+  const { currentUser, setCurrentUser, users } = useCurrentUser();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar-header">
-        <h1 className="sidebar-title">Cascade</h1>
+    <aside
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: 'var(--sidebar-width)',
+        height: '100vh',
+        background: 'var(--color-bg-primary)',
+        borderRight: '1px solid var(--color-border-subtle)',
+        display: 'flex',
+        flexDirection: 'column',
+        zIndex: 10,
+      }}
+    >
+      <div style={{ padding: 'var(--space-xl) var(--space-lg)', borderBottom: '1px solid var(--color-border-subtle)' }}>
+        <h1 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 700, color: 'var(--color-interactive-primary)', margin: 0 }}>
+          Cascade
+        </h1>
         <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
           Program Updates
         </span>
       </div>
 
-      <nav className="sidebar-nav">
+      <nav style={{ flex: 1, padding: 'var(--space-sm)' }}>
         {navItems.map((item) => {
           if (item.requiredRole && currentUser.role !== item.requiredRole) return null;
           const Icon = item.icon;
@@ -48,9 +57,20 @@ export function Sidebar() {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
-              className={({ isActive }) =>
-                `sidebar-nav-item${isActive ? ' sidebar-nav-item--active' : ''}`
-              }
+              style={({ isActive }) => ({
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--space-md)',
+                padding: 'var(--space-sm) var(--space-md)',
+                borderRadius: 'var(--radius-md)',
+                color: isActive ? 'var(--color-interactive-primary)' : 'var(--color-text-secondary)',
+                background: isActive ? 'var(--color-bg-selected)' : 'transparent',
+                fontWeight: isActive ? 600 : 400,
+                fontSize: 'var(--font-size-sm)',
+                textDecoration: 'none',
+                transition: 'all var(--transition-fast)',
+                marginBottom: 2,
+              })}
             >
               <Icon size={18} />
               {item.label}
@@ -59,15 +79,28 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="sidebar-user-switcher" style={{ position: 'relative' }}>
+      <div style={{ padding: 'var(--space-md)', borderTop: '1px solid var(--color-border-subtle)', position: 'relative' }}>
         <button
-          className="sidebar-user-btn"
           onClick={() => setUserMenuOpen(!userMenuOpen)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-sm)',
+            width: '100%',
+            padding: 'var(--space-sm)',
+            border: 'none',
+            background: userMenuOpen ? 'var(--color-bg-tertiary)' : 'transparent',
+            borderRadius: 'var(--radius-md)',
+            cursor: 'pointer',
+            transition: 'background var(--transition-fast)',
+          }}
         >
           <Avatar name={currentUser.name} size={28} />
           <div style={{ flex: 1, textAlign: 'left' }}>
-            <div className="sidebar-user-name">{currentUser.name}</div>
-            <div className="sidebar-user-role" style={{ textTransform: 'capitalize' }}>
+            <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500, color: 'var(--color-text-primary)', lineHeight: 1.2 }}>
+              {currentUser.name}
+            </div>
+            <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', textTransform: 'capitalize' }}>
               {currentUser.role.replace('-', ' ')}
             </div>
           </div>
@@ -75,40 +108,45 @@ export function Sidebar() {
         </button>
 
         {userMenuOpen && (
-          <div className="sidebar-user-dropdown" style={{
-            position: 'absolute',
-            bottom: '100%',
-            left: 0,
-            right: 0,
-            marginBottom: 'var(--space-xs)',
-          }}>
-            <div style={{
-              padding: 'var(--space-xs) var(--space-sm)',
-              fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-text-tertiary)',
-              fontWeight: 500,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--space-xs)',
-            }}>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '100%',
+              left: 'var(--space-sm)',
+              right: 'var(--space-sm)',
+              background: 'var(--color-bg-primary)',
+              border: '1px solid var(--color-border-default)',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: 'var(--shadow-lg)',
+              padding: 'var(--space-xs)',
+              marginBottom: 'var(--space-xs)',
+            }}
+          >
+            <div style={{ padding: 'var(--space-xs) var(--space-sm)', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
               <UserCircle size={12} />
               Switch persona
             </div>
-            {mockUsers.map((user) => (
+            {users.map((user: MockUser) => (
               <button
                 key={user.id}
-                className={`sidebar-user-option${user.id === currentUser.id ? ' sidebar-user-option--active' : ''}`}
                 onClick={() => { setCurrentUser(user); setUserMenuOpen(false); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-sm)',
+                  width: '100%',
+                  padding: 'var(--space-sm)',
+                  border: 'none',
+                  background: user.id === currentUser.id ? 'var(--color-bg-selected)' : 'transparent',
+                  borderRadius: 'var(--radius-sm)',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
               >
                 <Avatar name={user.name} size={24} />
                 <div>
-                  <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-                    {user.name}
-                  </div>
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', textTransform: 'capitalize' }}>
-                    {user.role.replace('-', ' ')}
-                    {user.workstreamId && ` \u00B7 ${user.workstreamId.replace('ws-', '')}`}
-                  </div>
+                  <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>{user.name}</div>
+                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', textTransform: 'capitalize' }}>{user.role.replace('-', ' ')}</div>
                 </div>
               </button>
             ))}

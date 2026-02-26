@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react';
+import { useState } from 'react';
 import {
   Plus, Trash2, Lock, Send, GitMerge, Flag,
 } from 'lucide-react';
@@ -7,7 +7,7 @@ import {
 } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
-import { UserContext } from '../App';
+import { useCurrentUser } from '../hooks/useCurrentUser';
 import {
   workstreams as initialWorkstreams,
   goals as initialGoals,
@@ -24,7 +24,7 @@ import {
 } from '../types';
 
 export default function AdminPage() {
-  const { currentUser } = useContext(UserContext);
+  const { currentUser } = useCurrentUser();
   const [activeTab, setActiveTab] = useState('workstreams');
 
   if (currentUser.role !== 'program-lead') {
@@ -142,7 +142,7 @@ function GoalsConfig() {
                 <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{g.current} / {g.target} {g.unit}</div>
               </div>
               <Stack direction="row" align="center" gap="sm">
-                {g.workstreamIds.map((wsId) => {
+                {(g.workstreamIds || []).map((wsId) => {
                   const ws = initialWorkstreams.find((w) => w.id === wsId);
                   return ws ? <Badge key={wsId} variant="default" size="sm">{ws.name}</Badge> : null;
                 })}
