@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Plus, Sparkles, RotateCcw } from 'lucide-react';
+import { Plus, Sparkles, RotateCcw, AlertTriangle } from 'lucide-react';
 import { Card, Button, Modal, Input, Select, Toggle, Stack, Badge } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
 import { DataSourceIcon } from '../components/DataSourceIcon';
 import { SyncStatusIndicator } from '../components/SyncStatusIndicator';
 import { TimeAgo } from '../components/TimeAgo';
+import { EventTypeBadge } from '../components/EventTypeBadge';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { useAppData } from '../hooks/useAppData';
 import { workstreams, workstreamConfigs } from '../data/mockData';
@@ -19,6 +20,10 @@ import {
   DataSourcePrivacy,
   Cadence,
   UpdateStatus,
+  EventType,
+  DecisionStatus,
+  TimelineEvent,
+  Decision,
 } from '../types';
 
 export default function WorkstreamConfigPage() {
@@ -134,7 +139,7 @@ function statusVariant(status: UpdateStatus): 'default' | 'warning' | 'success' 
 
 function OwnerConfigPanel({ ws }: { ws: Workstream }) {
   const { currentUser } = useCurrentUser();
-  const { updates, addUpdate, updateUpdate } = useAppData();
+  const { updates, addUpdate, updateUpdate, timelineEvents, addTimelineEvent, addDecision } = useAppData();
   const wsConfig = workstreamConfigs.find((c) => c.workstreamId === ws.id);
   const [config, setConfig] = useState<WorkstreamConfig>(
     wsConfig || {
@@ -150,6 +155,7 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
     },
   );
   const [showAddSource, setShowAddSource] = useState(false);
+  const [showFlagEvent, setShowFlagEvent] = useState(false);
 
   // -- Generate Update state
   const [generating, setGenerating] = useState(false);
@@ -201,6 +207,12 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
   const recentUpdates = updates
     .filter((u) => u.workstreamId === ws.id)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 3);
+
+  // Recent flagged events for this workstream
+  const recentFlaggedEvents = timelineEvents
+    .filter((e) => e.workstreamId === ws.id)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3);
 
   return (
@@ -327,6 +339,47 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
                   </div>
                   <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', marginTop: 'var(--space-xs)' }}>
                     <TimeAgo date={u.createdAt} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </Stack>
+        )}
+      </Card>
+
+      {/* Flag Event */}
+      <Card padding="lg">
+        <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)', margin: 0, marginBottom: 'var(--space-sm)' }}>
+          Flag Event
+        </h3>
+        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', margin: 0, marginBottom: 'var(--space-lg)' }}>
+          Flag risks, blockers, milestones, or decisions that should appear on the program timeline.
+        </p>
+        <Button size="sm" onClick={() => setShowFlagEvent(true)}>
+          <AlertTriangle size={14} /> Flag Event
+        </Button>
+
+        {recentFlaggedEvents.length > 0 && (
+          <Stack gap="sm" style={{ marginTop: 'var(--space-lg)' }}>
+            {recentFlaggedEvents.map((ev) => (
+              <div
+                key={ev.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 'var(--space-md)',
+                  padding: 'var(--space-sm)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border-subtle)',
+                }}
+              >
+                <EventTypeBadge type={ev.type} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>
+                    {ev.title}
+                  </div>
+                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', marginTop: 'var(--space-xs)' }}>
+                    <TimeAgo date={ev.date} />
                   </div>
                 </div>
               </div>
@@ -500,6 +553,20 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
           setShowAddSource(false);
         }}
       />
+
+      {/* Flag Event Modal */}
+      <FlagEventModal
+        open={showFlagEvent}
+        onClose={() => setShowFlagEvent(false)}
+        workstreamId={ws.id}
+        onSubmit={(event) => {
+          addTimelineEvent(event.timelineEvent);
+          if (event.decision) {
+            addDecision(event.decision);
+          }
+          setShowFlagEvent(false);
+        }}
+      />
     </Stack>
   );
 }
@@ -578,6 +645,204 @@ function InfoRow({ label, value }: { label: string; value: string }) {
       <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>{label}</span>
       <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', textTransform: 'capitalize' }}>{value}</span>
     </div>
+  );
+}
+
+// -- Flag Event Modal -----------------------------------------------------
+
+function FlagEventModal({
+  open,
+  onClose,
+  workstreamId,
+  onSubmit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  workstreamId: string;
+  onSubmit: (result: { timelineEvent: TimelineEvent; decision?: Decision }) => void;
+}) {
+  const [eventType, setEventType] = useState<EventType>('risk');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  // Decision-specific fields
+  const [decisionText, setDecisionText] = useState('');
+  const [rationale, setRationale] = useState('');
+  const [alternatives, setAlternatives] = useState('');
+  const [decisionStatus, setDecisionStatus] = useState<DecisionStatus>('proposed');
+  const [decisionMakers, setDecisionMakers] = useState('');
+
+  const handleSubmit = () => {
+    if (!title.trim()) return;
+
+    const now = new Date().toISOString();
+    const timelineEvent: TimelineEvent = {
+      id: `ev-flag-${Date.now()}`,
+      date: now,
+      type: eventType,
+      title: title.trim(),
+      description: description.trim(),
+      workstreamId,
+      comments: [],
+    };
+
+    let decision: Decision | undefined;
+    if (eventType === 'decision') {
+      decision = {
+        id: `dec-flag-${Date.now()}`,
+        title: title.trim(),
+        status: decisionStatus,
+        decision: decisionText.trim(),
+        rationale: rationale.trim(),
+        alternatives: alternatives.split('\n').map((a) => a.trim()).filter(Boolean),
+        decisionMakers: decisionMakers.split(',').map((m) => m.trim()).filter(Boolean),
+        relatedWorkstreamIds: [workstreamId],
+        comments: [],
+        createdAt: now,
+      };
+    }
+
+    onSubmit({ timelineEvent, decision });
+
+    // Reset
+    setTitle('');
+    setDescription('');
+    setEventType('risk');
+    setDecisionText('');
+    setRationale('');
+    setAlternatives('');
+    setDecisionStatus('proposed');
+    setDecisionMakers('');
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title="Flag Event" width={600}>
+      <Stack gap="lg">
+        <Select
+          label="Type"
+          value={eventType}
+          onChange={(e) => setEventType(e.target.value as EventType)}
+          options={[
+            { value: 'risk', label: 'Risk' },
+            { value: 'blocker', label: 'Blocker' },
+            { value: 'milestone', label: 'Milestone' },
+            { value: 'decision', label: 'Decision' },
+          ]}
+        />
+        <Input
+          label="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Brief title for this event"
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+          <label style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
+            Description
+          </label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            placeholder="Describe the event..."
+            style={{
+              padding: 'var(--space-sm)',
+              border: '1px solid var(--color-border-default)',
+              borderRadius: 'var(--radius-md)',
+              fontSize: 'var(--font-size-sm)',
+              fontFamily: 'inherit',
+              outline: 'none',
+              resize: 'vertical',
+            }}
+          />
+        </div>
+
+        {eventType === 'decision' && (
+          <>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+              <label style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
+                Decision
+              </label>
+              <textarea
+                value={decisionText}
+                onChange={(e) => setDecisionText(e.target.value)}
+                rows={2}
+                placeholder="What was decided?"
+                style={{
+                  padding: 'var(--space-sm)',
+                  border: '1px solid var(--color-border-default)',
+                  borderRadius: 'var(--radius-md)',
+                  fontSize: 'var(--font-size-sm)',
+                  fontFamily: 'inherit',
+                  outline: 'none',
+                  resize: 'vertical',
+                }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+              <label style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
+                Rationale
+              </label>
+              <textarea
+                value={rationale}
+                onChange={(e) => setRationale(e.target.value)}
+                rows={2}
+                placeholder="Why was this decided?"
+                style={{
+                  padding: 'var(--space-sm)',
+                  border: '1px solid var(--color-border-default)',
+                  borderRadius: 'var(--radius-md)',
+                  fontSize: 'var(--font-size-sm)',
+                  fontFamily: 'inherit',
+                  outline: 'none',
+                  resize: 'vertical',
+                }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+              <label style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
+                Alternatives (one per line)
+              </label>
+              <textarea
+                value={alternatives}
+                onChange={(e) => setAlternatives(e.target.value)}
+                rows={2}
+                placeholder="Alternative approaches considered..."
+                style={{
+                  padding: 'var(--space-sm)',
+                  border: '1px solid var(--color-border-default)',
+                  borderRadius: 'var(--radius-md)',
+                  fontSize: 'var(--font-size-sm)',
+                  fontFamily: 'inherit',
+                  outline: 'none',
+                  resize: 'vertical',
+                }}
+              />
+            </div>
+            <Select
+              label="Status"
+              value={decisionStatus}
+              onChange={(e) => setDecisionStatus(e.target.value as DecisionStatus)}
+              options={[
+                { value: 'proposed', label: 'Proposed' },
+                { value: 'discussing', label: 'Discussing' },
+                { value: 'decided', label: 'Decided' },
+                { value: 'revisited', label: 'Revisited' },
+              ]}
+            />
+            <Input
+              label="Decision Makers (comma-separated)"
+              value={decisionMakers}
+              onChange={(e) => setDecisionMakers(e.target.value)}
+              placeholder="Alex Chen, Sarah Kim"
+            />
+          </>
+        )}
+
+        <Stack direction="row" gap="sm" justify="flex-end">
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button onClick={handleSubmit} disabled={!title.trim()}>Flag Event</Button>
+        </Stack>
+      </Stack>
+    </Modal>
   );
 }
 
