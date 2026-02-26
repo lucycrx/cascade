@@ -2,9 +2,10 @@ import { Routes, Route } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { UserProvider } from './hooks/useCurrentUser';
 import { PageHeader } from './components/PageHeader';
-import { tokens } from './design-system';
 import { SummaryPage } from './pages/SummaryPage';
-import { WorkstreamConfigPage } from './pages/WorkstreamConfigPage';
+import WorkstreamConfigPage from './pages/WorkstreamConfigPage';
+import AdminPage from './pages/AdminPage';
+import DecisionsPage from './pages/DecisionsPage';
 
 function Placeholder({ title, description }: { title: string; description?: string }) {
   return (
@@ -15,9 +16,9 @@ function Placeholder({ title, description }: { title: string; description?: stri
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: tokens.space.xxxl,
-          color: tokens.color.textTertiary,
-          fontSize: tokens.fontSize.sm,
+          padding: 'var(--space-3xl)',
+          color: 'var(--color-text-tertiary)',
+          fontSize: 'var(--font-size-sm)',
         }}
       >
         Content coming soon...
@@ -35,8 +36,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<SummaryPage />} />
             <Route path="/config" element={<WorkstreamConfigPage />} />
-            <Route path="/admin" element={<Placeholder title="Admin" description="Program configuration" />} />
-            <Route path="/decisions" element={<Placeholder title="Decisions" description="Decision log and tracking" />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/decisions" element={<DecisionsPage />} />
             <Route path="/archive" element={<Placeholder title="Archive" description="Published program updates" />} />
           </Routes>
         </main>
