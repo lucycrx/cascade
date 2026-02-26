@@ -1,5 +1,4 @@
 import { ReactNode } from 'react';
-import { tokens } from '../design-system';
 
 interface PageHeaderProps {
   title: string;
@@ -12,19 +11,19 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
     <div
       style={{
         display: 'flex',
-        justifyContent: 'space-between',
         alignItems: 'flex-start',
-        marginBottom: tokens.space.xl,
+        justifyContent: 'space-between',
+        marginBottom: 'var(--space-xl)',
       }}
     >
       <div>
         <h1
           style={{
-            fontSize: tokens.fontSize.xxl,
-            fontWeight: tokens.fontWeight.bold,
-            color: tokens.color.textPrimary,
+            fontSize: 'var(--font-size-2xl)',
+            fontWeight: 'var(--font-weight-bold)' as 'normal',
+            color: 'var(--color-text-primary)',
             margin: 0,
-            lineHeight: 1.2,
+            lineHeight: 'var(--line-height-tight)',
           }}
         >
           {title}
@@ -32,16 +31,16 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
         {description && (
           <p
             style={{
-              fontSize: tokens.fontSize.sm,
-              color: tokens.color.textSecondary,
-              marginTop: tokens.space.xs,
+              fontSize: 'var(--font-size-sm)',
+              color: 'var(--color-text-secondary)',
+              marginTop: 'var(--space-xs)',
             }}
           >
             {description}
           </p>
         )}
       </div>
-      {actions && <div style={{ display: 'flex', gap: tokens.space.sm }}>{actions}</div>}
+      {actions && <div style={{ display: 'flex', gap: 'var(--space-sm)', alignItems: 'center' }}>{actions}</div>}
     </div>
   );
 }
