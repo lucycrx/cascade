@@ -3,6 +3,7 @@ import { Sidebar } from './components/Sidebar';
 import { UserProvider } from './hooks/useCurrentUser';
 import { PageHeader } from './components/PageHeader';
 import { tokens } from './design-system';
+import { SummaryPage } from './pages/SummaryPage';
 
 function Placeholder({ title, description }: { title: string; description?: string }) {
   return (
@@ -31,7 +32,7 @@ export default function App() {
         <Sidebar />
         <main className="app-main">
           <Routes>
-            <Route path="/" element={<Placeholder title="Summary" description="Program overview and timeline" />} />
+            <Route path="/" element={<SummaryPage />} />
             <Route path="/config" element={<Placeholder title="Workstream Config" description="Data sources and settings" />} />
             <Route path="/admin" element={<Placeholder title="Admin" description="Program configuration" />} />
             <Route path="/decisions" element={<Placeholder title="Decisions" description="Decision log and tracking" />} />
