@@ -238,18 +238,21 @@ export function LandingPage() {
           {[
             {
               step: '01',
+              color: '#B4A0D9',
               title: 'Create a program',
               description:
                 'Name your program, set privacy, and invite your team.',
             },
             {
               step: '02',
+              color: '#7BA4E8',
               title: 'Configure workstreams',
               description:
                 'Define workstreams, assign leads, and connect your data sources.',
             },
             {
               step: '03',
+              color: '#6DCADF',
               title: 'Generate & distribute',
               description:
                 'Cascade drafts updates from your sources. Review, edit, and publish.',
@@ -260,7 +263,7 @@ export function LandingPage() {
                 style={{
                   fontSize: 28,
                   fontWeight: 600,
-                  color: 'var(--color-interactive-primary)',
+                  color: item.color,
                   letterSpacing: '-0.02em',
                   lineHeight: 1,
                   display: 'block',
