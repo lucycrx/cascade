@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Plus, ChevronDown, ChevronRight } from 'lucide-react';
-import { Card, Button, Modal, Input, Select, Stack, Badge, Avatar } from '../design-system';
+import { Button, Modal, Input, Select, Stack, Badge, Avatar } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { FilterBar } from '../components/FilterBar';
 import { DecisionStatusBadge } from '../components/DecisionStatusBadge';
@@ -69,44 +69,80 @@ export default function DecisionsPage() {
         statusOptions={statusOptions}
       />
 
-      <Stack gap="md">
+      <div
+        style={{
+          border: '1px solid var(--color-border-subtle)',
+          borderRadius: 'var(--radius-lg)',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Header row */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '100px 1fr 180px 120px',
+            background: 'var(--color-bg-secondary)',
+          }}
+        >
+          <div style={{ padding: '8px 12px', fontSize: 'var(--font-size-xs)', fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</div>
+          <div style={{ padding: '8px 12px', fontSize: 'var(--font-size-xs)', fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Title</div>
+          <div style={{ padding: '8px 12px', fontSize: 'var(--font-size-xs)', fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Workstreams</div>
+          <div style={{ padding: '8px 12px', fontSize: 'var(--font-size-xs)', fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'right' }}>Date</div>
+        </div>
+
+        {/* Decision rows */}
         {filtered.map((dec) => {
           const isExpanded = expandedId === dec.id;
           return (
-            <Card key={dec.id} padding="lg">
-              <Stack gap="md">
-                <Stack direction="row" align="center" gap="sm" wrap>
+            <div key={dec.id}>
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setExpandedId(isExpanded ? null : dec.id)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedId(isExpanded ? null : dec.id); } }}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '100px 1fr 180px 120px',
+                  borderTop: '1px solid var(--color-border-subtle)',
+                  background: isExpanded ? 'var(--color-bg-selected)' : 'var(--color-bg-primary)',
+                  cursor: 'pointer',
+                  transition: 'background var(--transition-fast)',
+                }}
+              >
+                <div style={{ padding: '8px 12px', display: 'flex', alignItems: 'center' }}>
                   <DecisionStatusBadge status={dec.status} />
+                </div>
+                <div style={{ padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
+                  {isExpanded ? <ChevronDown size={14} style={{ flexShrink: 0, color: 'var(--color-text-tertiary)' }} /> : <ChevronRight size={14} style={{ flexShrink: 0, color: 'var(--color-text-tertiary)' }} />}
+                  <span style={{ fontWeight: 500, fontSize: 'var(--font-size-sm)' }}>{dec.title}</span>
+                </div>
+                <div style={{ padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
                   {dec.relatedWorkstreamIds.map((wsId) => {
                     const ws = workstreams.find((w) => w.id === wsId);
                     return ws ? <Badge key={wsId} variant="default" size="sm">{ws.name}</Badge> : null;
                   })}
-                  <span style={{ marginLeft: 'auto' }}><TimeAgo date={dec.createdAt} /></span>
-                </Stack>
+                </div>
+                <div style={{ padding: '8px 12px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                  <TimeAgo date={dec.createdAt} />
+                </div>
+              </div>
 
-                <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, margin: 0 }}>{dec.title}</h3>
-
-                {dec.decision && (
-                  <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)', margin: 0 }}>
-                    {dec.decision}
-                  </p>
-                )}
-
-                <button
-                  onClick={() => setExpandedId(isExpanded ? null : dec.id)}
+              {/* Expanded detail panel */}
+              {isExpanded && (
+                <div
                   style={{
-                    display: 'flex', alignItems: 'center', gap: 'var(--space-xs)',
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    fontSize: 'var(--font-size-sm)', color: 'var(--color-interactive-primary)',
-                    padding: 0, fontWeight: 500,
+                    borderTop: '1px solid var(--color-border-subtle)',
+                    background: 'var(--color-bg-selected)',
+                    padding: 'var(--space-lg) var(--space-xl)',
                   }}
                 >
-                  {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  {isExpanded ? 'Hide details' : 'Show details'}
-                </button>
+                  <Stack gap="lg">
+                    {dec.decision && (
+                      <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)', margin: 0 }}>
+                        {dec.decision}
+                      </p>
+                    )}
 
-                {isExpanded && (
-                  <Stack gap="lg" style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-md)' }}>
                     <div>
                       <div style={{ fontSize: 'var(--font-size-xs)', fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', marginBottom: 'var(--space-xs)' }}>
                         Rationale
@@ -155,12 +191,12 @@ export default function DecisionsPage() {
                       />
                     </div>
                   </Stack>
-                )}
-              </Stack>
-            </Card>
+                </div>
+              )}
+            </div>
           );
         })}
-      </Stack>
+      </div>
 
       <LogDecisionModal open={showLogForm} onClose={() => setShowLogForm(false)} onAdd={handleAddDecision} />
     </div>
