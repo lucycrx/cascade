@@ -2,7 +2,8 @@ import { Routes, Route } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { UserProvider } from './hooks/useCurrentUser';
 import { AppDataProvider } from './hooks/useAppData';
-import { SummaryPage } from './pages/SummaryPage';
+import { HomePage } from './pages/HomePage';
+import { ActivityPage } from './pages/ActivityPage';
 import WorkstreamConfigPage from './pages/WorkstreamConfigPage';
 import AdminPage from './pages/AdminPage';
 import DecisionsPage from './pages/DecisionsPage';
@@ -17,7 +18,8 @@ export default function App() {
           <Sidebar />
           <main id="main-content" className="app-main" role="main">
             <Routes>
-              <Route path="/" element={<SummaryPage />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/activity" element={<ActivityPage />} />
               <Route path="/config" element={<WorkstreamConfigPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/decisions" element={<DecisionsPage />} />

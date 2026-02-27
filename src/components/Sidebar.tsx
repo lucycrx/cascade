@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
-  LayoutDashboard,
+  Home,
+  Activity,
   Settings,
   Shield,
   GitBranch,
@@ -13,7 +14,8 @@ import { useCurrentUser, MockUser } from '../hooks/useCurrentUser';
 import { useState } from 'react';
 
 const navItems = [
-  { to: '/', icon: LayoutDashboard, label: 'Summary' },
+  { to: '/', icon: Home, label: 'Home' },
+  { to: '/activity', icon: Activity, label: 'Activity' },
   { to: '/config', icon: Settings, label: 'Config' },
   { to: '/admin', icon: Shield, label: 'Admin', requiredRole: 'program-lead' as const },
   { to: '/decisions', icon: GitBranch, label: 'Decisions' },
