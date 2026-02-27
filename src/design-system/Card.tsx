@@ -12,7 +12,7 @@ interface CardProps {
 
 export function Card({
   children,
-  padding = 'lg',
+  padding = 'md',
   hoverable,
   selected,
   style,
@@ -34,12 +34,11 @@ export function Card({
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
       style={{
         background: selected ? 'var(--color-bg-selected)' : 'var(--color-bg-primary)',
-        border: `1px solid ${selected ? 'var(--color-interactive-primary)' : 'var(--color-border-default)'}`,
+        border: `1px solid ${selected ? 'var(--color-interactive-primary)' : 'var(--color-border-subtle)'}`,
         borderRadius: 'var(--radius-lg)',
         padding: paddingMap[padding],
         transition: 'box-shadow var(--transition-fast), border-color var(--transition-fast)',
         cursor: onClick ? 'pointer' : undefined,
-        ...(hoverable ? { boxShadow: 'var(--shadow-sm)' } : {}),
         ...style,
       }}
     >
