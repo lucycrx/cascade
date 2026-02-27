@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import {
   Home,
   Activity,
@@ -8,18 +8,19 @@ import {
   Archive,
   UserCircle,
   ChevronDown,
+  ArrowLeft,
 } from 'lucide-react';
 import { Avatar } from '../design-system/Avatar';
 import { useCurrentUser, MockUser } from '../hooks/useCurrentUser';
 import { useState } from 'react';
 
 const navItems = [
-  { to: '/', icon: Home, label: 'Home' },
-  { to: '/activity', icon: Activity, label: 'Activity' },
-  { to: '/config', icon: Settings, label: 'Config' },
-  { to: '/admin', icon: Shield, label: 'Admin', requiredRole: 'program-lead' as const },
-  { to: '/decisions', icon: GitBranch, label: 'Decisions' },
-  { to: '/archive', icon: Archive, label: 'Archive' },
+  { to: '/program/atlas', icon: Home, label: 'Home' },
+  { to: '/program/atlas/activity', icon: Activity, label: 'Activity' },
+  { to: '/program/atlas/config', icon: Settings, label: 'Config' },
+  { to: '/program/atlas/admin', icon: Shield, label: 'Admin', requiredRole: 'program-lead' as const },
+  { to: '/program/atlas/decisions', icon: GitBranch, label: 'Decisions' },
+  { to: '/program/atlas/archive', icon: Archive, label: 'Archive' },
 ];
 
 export function Sidebar() {
@@ -43,6 +44,21 @@ export function Sidebar() {
       }}
     >
       <div style={{ padding: 'var(--space-xl) var(--space-lg)', borderBottom: '1px solid var(--color-border-subtle)' }}>
+        <Link
+          to="/"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-xs)',
+            fontSize: 'var(--font-size-xs)',
+            color: 'var(--color-text-tertiary)',
+            textDecoration: 'none',
+            marginBottom: 'var(--space-sm)',
+          }}
+        >
+          <ArrowLeft size={12} />
+          Back to Home
+        </Link>
         <h1 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 700, color: 'var(--color-interactive-primary)', margin: 0 }}>
           Cascade
         </h1>
@@ -59,7 +75,7 @@ export function Sidebar() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/'}
+              end={item.to === '/program/atlas'}
               style={({ isActive }) => ({
                 display: 'flex',
                 alignItems: 'center',

@@ -111,11 +111,11 @@ export function ActionItemsWidget() {
           ))}
           <Stack direction="row" gap="sm" style={{ marginTop: 'var(--space-sm)' }}>
             {currentUser.role === 'workstream-lead' ? (
-              <Button size="sm" onClick={() => navigate('/config')}>Draft Update</Button>
+              <Button size="sm" onClick={() => navigate('/program/atlas/config')}>Draft Update</Button>
             ) : (
-              <Button size="sm" onClick={() => navigate('/admin')}>Compose Program Update</Button>
+              <Button size="sm" onClick={() => navigate('/program/atlas/admin')}>Compose Program Update</Button>
             )}
-            <Button size="sm" variant="secondary" onClick={() => navigate('/decisions')}>
+            <Button size="sm" variant="secondary" onClick={() => navigate('/program/atlas/decisions')}>
               Log Decision
             </Button>
           </Stack>

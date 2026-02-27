@@ -51,7 +51,7 @@ export function RecentActivityWidget() {
         ))}
       </Stack>
       <button
-        onClick={() => navigate('/activity')}
+        onClick={() => navigate('/program/atlas/activity')}
         style={{
           background: 'none',
           border: 'none',
