@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, Badge, ProgressBar, Stack } from '../design-system';
+import { Card, Badge, ProgressBar, Stack, SectionHeader } from '../design-system';
 import { PageHeader } from '../components/PageHeader';
 import { FilterBar } from '../components/FilterBar';
 import { EventTypeBadge } from '../components/EventTypeBadge';
@@ -58,143 +58,161 @@ function eventTypeColor(type: EventType): string {
 // ===== WorkstreamSidebar =====
 function WorkstreamSidebar() {
   return (
-    <Stack gap="sm">
-      <h3
+    <div>
+      <SectionHeader title="Workstreams" count={workstreams.length} />
+      <div
         style={{
-          fontSize: 'var(--font-size-md)',
-          fontWeight: 'var(--font-weight-semibold)' as unknown as number,
-          color: 'var(--color-text-primary)',
-          margin: 0,
+          border: '1px solid var(--color-border-subtle)',
+          borderRadius: 'var(--radius-lg)',
+          overflow: 'hidden',
         }}
       >
-        Workstreams
-      </h3>
-      {workstreams.map((ws) => (
-        <Card key={ws.id} padding="sm">
-          <Stack gap="xs">
-            <Stack direction="row" gap="sm" align="center" justify="space-between">
-              <span
-                style={{
-                  fontSize: 'var(--font-size-sm)',
-                  fontWeight: 'var(--font-weight-semibold)' as unknown as number,
-                  color: 'var(--color-text-primary)',
-                }}
-              >
-                {ws.name}
+        {workstreams.map((ws, i) => (
+          <div
+            key={ws.id}
+            style={{
+              padding: 'var(--space-sm) var(--space-md)',
+              borderTop: i > 0 ? '1px solid var(--color-border-subtle)' : undefined,
+              background: 'var(--color-bg-primary)',
+            }}
+          >
+            <Stack gap="xs">
+              <Stack direction="row" gap="sm" align="center" justify="space-between">
+                <span
+                  style={{
+                    fontSize: 'var(--font-size-sm)',
+                    fontWeight: 'var(--font-weight-semibold)' as unknown as number,
+                    color: 'var(--color-text-primary)',
+                  }}
+                >
+                  {ws.name}
+                </span>
+                <WorkstreamStatusBadge status={ws.status} />
+              </Stack>
+              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                Lead: {ws.lead}
               </span>
-              <WorkstreamStatusBadge status={ws.status} />
             </Stack>
-            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-              Lead: {ws.lead}
-            </span>
-          </Stack>
-        </Card>
-      ))}
-    </Stack>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
 // ===== GoalsSidebar =====
 function GoalsSidebar() {
   return (
-    <Stack gap="sm">
-      <h3
+    <div>
+      <SectionHeader title="Goals" count={goals.length} />
+      <div
         style={{
-          fontSize: 'var(--font-size-md)',
-          fontWeight: 'var(--font-weight-semibold)' as unknown as number,
-          color: 'var(--color-text-primary)',
-          margin: 0,
+          border: '1px solid var(--color-border-subtle)',
+          borderRadius: 'var(--radius-lg)',
+          overflow: 'hidden',
         }}
       >
-        Goals
-      </h3>
-      {goals.map((goal) => {
-        const pct = Math.min(100, (goal.current / goal.target) * 100);
-        return (
-          <Card key={goal.id} padding="sm">
-            <Stack gap="xs">
-              <Stack direction="row" gap="sm" align="center" justify="space-between">
-                <span
-                  style={{
-                    fontSize: 'var(--font-size-sm)',
-                    fontWeight: 'var(--font-weight-medium)' as unknown as number,
-                    color: 'var(--color-text-primary)',
-                  }}
-                >
-                  {goal.name}
+        {goals.map((goal, i) => {
+          const pct = Math.min(100, (goal.current / goal.target) * 100);
+          return (
+            <div
+              key={goal.id}
+              style={{
+                padding: 'var(--space-sm) var(--space-md)',
+                borderTop: i > 0 ? '1px solid var(--color-border-subtle)' : undefined,
+                background: 'var(--color-bg-primary)',
+              }}
+            >
+              <Stack gap="xs">
+                <Stack direction="row" gap="sm" align="center" justify="space-between">
+                  <span
+                    style={{
+                      fontSize: 'var(--font-size-sm)',
+                      fontWeight: 'var(--font-weight-medium)' as unknown as number,
+                      color: 'var(--color-text-primary)',
+                    }}
+                  >
+                    {goal.name}
+                  </span>
+                  <TrendIndicator trend={goal.trend} size={14} />
+                </Stack>
+                <ProgressBar value={goal.current} max={goal.target} size="sm" />
+                <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
+                  {goal.current}{goal.unit === '%' ? '%' : ` ${goal.unit}`} / {goal.target}
+                  {goal.unit === '%' ? '%' : ` ${goal.unit}`} ({Math.round(pct)}%)
                 </span>
-                <TrendIndicator trend={goal.trend} size={14} />
               </Stack>
-              <ProgressBar value={goal.current} max={goal.target} size="sm" />
-              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-                {goal.current}{goal.unit === '%' ? '%' : ` ${goal.unit}`} / {goal.target}
-                {goal.unit === '%' ? '%' : ` ${goal.unit}`} ({Math.round(pct)}%)
-              </span>
-            </Stack>
-          </Card>
-        );
-      })}
-    </Stack>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
 // ===== MilestonesSidebar =====
 function MilestonesSidebar() {
   return (
-    <Stack gap="sm">
-      <h3
+    <div>
+      <SectionHeader title="Program Milestones" count={programMilestones.length} />
+      <div
         style={{
-          fontSize: 'var(--font-size-md)',
-          fontWeight: 'var(--font-weight-semibold)' as unknown as number,
-          color: 'var(--color-text-primary)',
-          margin: 0,
+          border: '1px solid var(--color-border-subtle)',
+          borderRadius: 'var(--radius-lg)',
+          overflow: 'hidden',
         }}
       >
-        Program Milestones
-      </h3>
-      {programMilestones.map((ms) => (
-        <Card key={ms.id} padding="sm">
-          <Stack direction="row" gap="sm" align="center">
-            <Flag
-              size={16}
-              style={{
-                color:
-                  ms.status === 'completed'
-                    ? 'var(--color-status-success)'
-                    : ms.status === 'missed'
-                      ? 'var(--color-status-error)'
-                      : 'var(--color-status-warning)',
-                flexShrink: 0,
-              }}
-            />
-            <Stack gap="xs" style={{ flex: 1 }}>
-              <Stack direction="row" gap="sm" align="center" justify="space-between">
-                <span
-                  style={{
-                    fontSize: 'var(--font-size-sm)',
-                    fontWeight: 'var(--font-weight-medium)' as unknown as number,
-                    color: 'var(--color-text-primary)',
-                  }}
-                >
-                  {ms.title}
+        {programMilestones.map((ms, i) => (
+          <div
+            key={ms.id}
+            style={{
+              padding: 'var(--space-sm) var(--space-md)',
+              borderTop: i > 0 ? '1px solid var(--color-border-subtle)' : undefined,
+              background: 'var(--color-bg-primary)',
+            }}
+          >
+            <Stack direction="row" gap="sm" align="center">
+              <Flag
+                size={16}
+                style={{
+                  color:
+                    ms.status === 'completed'
+                      ? 'var(--color-status-success)'
+                      : ms.status === 'missed'
+                        ? 'var(--color-status-error)'
+                        : 'var(--color-status-warning)',
+                  flexShrink: 0,
+                }}
+              />
+              <Stack gap="xs" style={{ flex: 1 }}>
+                <Stack direction="row" gap="sm" align="center" justify="space-between">
+                  <span
+                    style={{
+                      fontSize: 'var(--font-size-sm)',
+                      fontWeight: 'var(--font-weight-medium)' as unknown as number,
+                      color: 'var(--color-text-primary)',
+                    }}
+                  >
+                    {ms.title}
+                  </span>
+                  <Badge variant={milestoneVariant(ms.status)} size="sm">
+                    {ms.status.charAt(0).toUpperCase() + ms.status.slice(1)}
+                  </Badge>
+                </Stack>
+                <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
+                  Target:{' '}
+                  {new Date(ms.targetDate).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
                 </span>
-                <Badge variant={milestoneVariant(ms.status)} size="sm">
-                  {ms.status.charAt(0).toUpperCase() + ms.status.slice(1)}
-                </Badge>
               </Stack>
-              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-                Target:{' '}
-                {new Date(ms.targetDate).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </span>
             </Stack>
-          </Stack>
-        </Card>
-      ))}
-    </Stack>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -611,7 +629,7 @@ export function SummaryPage() {
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: 'var(--space-xl)',
+            gap: 'var(--space-lg)',
           }}
         >
           <WorkstreamSidebar />
