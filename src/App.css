@@ -2,32 +2,32 @@
 :root {
   /* Backgrounds */
   --color-bg-primary: #FFFFFF;
-  --color-bg-secondary: #F0F2F5;
+  --color-bg-secondary: #F1F4F7;
   --color-bg-tertiary: #E4E6EB;
-  --color-bg-selected: #EBF5FF;
+  --color-bg-selected: #E7F0FB;
 
   /* Text */
-  --color-text-primary: #1C1E21;
-  --color-text-secondary: #65676B;
+  --color-text-primary: #0A1317;
+  --color-text-secondary: #4E606F;
   --color-text-tertiary: #8A8D91;
 
   /* Interactive */
-  --color-interactive-primary: #1877F2;
-  --color-interactive-primary-hover: #166FE5;
-  --color-interactive-primary-active: #1466D0;
+  --color-interactive-primary: #0064E0;
+  --color-interactive-primary-hover: #0054BD;
+  --color-interactive-primary-active: #0047A3;
 
   /* Status */
-  --color-status-success: #31A24C;
+  --color-status-success: #0D8626;
   --color-status-success-bg: #E6F4EA;
-  --color-status-warning: #F7B928;
+  --color-status-warning: #E9AF08;
   --color-status-warning-bg: #FEF3CD;
-  --color-status-error: #E41E3F;
+  --color-status-error: #E3193B;
   --color-status-error-bg: #FCEAEA;
 
   /* Borders */
-  --color-border-default: #CED0D4;
-  --color-border-subtle: #E4E6EB;
-  --color-border-focus: #1877F2;
+  --color-border-default: rgba(5, 54, 89, 0.1);
+  --color-border-subtle: rgba(5, 54, 89, 0.06);
+  --color-border-focus: #0064E0;
 
   /* Spacing scale */
   --space-xs: 4px;
@@ -45,19 +45,19 @@
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.08);
 
   /* Typography */
   --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-size-xs: 11px;
   --font-size-sm: 13px;
-  --font-size-md: 15px;
-  --font-size-lg: 17px;
-  --font-size-xl: 20px;
-  --font-size-2xl: 24px;
-  --font-size-3xl: 30px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 22px;
+  --font-size-3xl: 28px;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -180,7 +180,7 @@ ol {
 
 .sidebar-title {
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
 
