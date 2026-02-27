@@ -1,293 +1,292 @@
 import { useNavigate } from 'react-router-dom';
-import { Card, Stack, Button, Badge, SectionHeader } from '../design-system';
-import { Database, Sparkles, ShieldCheck, Share2, Users, Calendar } from 'lucide-react';
-
-const valueProps = [
-  {
-    icon: Database,
-    title: 'Aggregate data sources',
-    description: 'Connect dashboards, docs, and chat',
-  },
-  {
-    icon: Sparkles,
-    title: 'Generate updates',
-    description: 'AI-powered weekly summaries per workstream',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Track decisions & risks',
-    description: 'Structured decision log with timeline',
-  },
-  {
-    icon: Share2,
-    title: 'Share with stakeholders',
-    description: 'One-click distribution to channels',
-  },
-];
-
-const steps = [
-  {
-    number: 1,
-    title: 'Create a program',
-    description:
-      'Name your program and set the privacy level. Invite your team.',
-  },
-  {
-    number: 2,
-    title: 'Configure workstreams',
-    description:
-      'Define workstreams, assign leads, and connect data sources like dashboards, docs, and chat channels.',
-  },
-  {
-    number: 3,
-    title: 'Generate & distribute',
-    description:
-      'Cascade pulls from your sources and drafts updates. Review, edit, and publish to your stakeholders.',
-  },
-];
+import { Card, Stack, Button, Badge } from '../design-system';
+import heroImage from '../../xds/meta_business_illustrations_BizAI-Onboarding-LandingPage-Desktop-b4b/BizAI-Onboarding-LandingPage-Desktop-b4b_light-2x.png';
 
 export function LandingPage() {
   const navigate = useNavigate();
 
   return (
-    <div>
-        {/* Hero Section */}
-        <Card padding="lg">
-          <Stack gap="lg" align="center" style={{ textAlign: 'center' }}>
-            <h1
-              style={{
-                fontSize: '2rem',
-                fontWeight: 700,
-                color: 'var(--color-interactive-primary)',
-                margin: 0,
-              }}
-            >
-              Cascade
-            </h1>
-            <p
-              style={{
-                fontSize: 'var(--font-size-lg)',
-                color: 'var(--color-text-secondary)',
-                margin: 0,
-                maxWidth: 560,
-              }}
-            >
-              Automated program updates from the tools your team already uses.
-            </p>
+    <div style={{ maxWidth: 880, margin: '0 auto', paddingBottom: 80 }}>
+      {/* Hero */}
+      <section
+        style={{
+          textAlign: 'center',
+          paddingTop: 48,
+          paddingBottom: 64,
+        }}
+      >
+        <img
+          src={heroImage}
+          alt=""
+          style={{
+            width: 180,
+            height: 180,
+            objectFit: 'contain',
+            marginBottom: 32,
+          }}
+        />
+        <h1
+          style={{
+            fontSize: '2.5rem',
+            fontWeight: 600,
+            letterSpacing: '-0.03em',
+            color: 'var(--color-text-primary)',
+            margin: 0,
+            lineHeight: 1.1,
+          }}
+        >
+          Cascade
+        </h1>
+        <p
+          style={{
+            fontSize: '1.15rem',
+            color: 'var(--color-text-secondary)',
+            marginTop: 14,
+            marginBottom: 0,
+            fontWeight: 400,
+            lineHeight: 1.5,
+          }}
+        >
+          Automated program updates from the tools your team already uses.
+        </p>
+        <div
+          style={{
+            marginTop: 28,
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 24,
+            fontSize: '0.8125rem',
+            color: 'var(--color-text-tertiary)',
+            fontWeight: 500,
+            letterSpacing: '0.01em',
+          }}
+        >
+          <span>Aggregate</span>
+          <span style={{ opacity: 0.3 }}>·</span>
+          <span>Generate</span>
+          <span style={{ opacity: 0.3 }}>·</span>
+          <span>Track</span>
+          <span style={{ opacity: 0.3 }}>·</span>
+          <span>Share</span>
+        </div>
+      </section>
+
+      {/* Your Programs */}
+      <section>
+        <h2
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: 'var(--color-text-tertiary)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.08em',
+            margin: 0,
+            marginBottom: 14,
+          }}
+        >
+          Your programs
+        </h2>
+        <Stack gap="md">
+          <Card
+            padding="lg"
+            hoverable
+            onClick={() => navigate('/program/atlas')}
+            style={{
+              cursor: 'pointer',
+              transition: 'box-shadow 200ms ease, border-color 200ms ease',
+            }}
+          >
             <div
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: 'var(--space-md)',
-                width: '100%',
-                marginTop: 'var(--space-md)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
               }}
             >
-              {valueProps.map((vp) => {
-                const Icon = vp.icon;
-                return (
-                  <div
-                    key={vp.title}
-                    style={{
-                      padding: 'var(--space-md)',
-                      borderRadius: 'var(--radius-md)',
-                      background: 'var(--color-bg-secondary)',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <Icon
-                      size={20}
-                      style={{
-                        color: 'var(--color-interactive-primary)',
-                        marginBottom: 'var(--space-sm)',
-                      }}
-                    />
-                    <div
-                      style={{
-                        fontSize: 'var(--font-size-sm)',
-                        fontWeight: 600,
-                        color: 'var(--color-text-primary)',
-                        marginBottom: 'var(--space-xs)',
-                      }}
-                    >
-                      {vp.title}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 'var(--font-size-xs)',
-                        color: 'var(--color-text-tertiary)',
-                      }}
-                    >
-                      {vp.description}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Stack>
-        </Card>
-
-        {/* Your Programs Section */}
-        <div style={{ marginTop: 'var(--space-2xl)' }}>
-          <SectionHeader title="Your Programs" />
-          <Stack gap="md" style={{ marginTop: 'var(--space-md)' }}>
-            <Card padding="lg">
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--space-sm)',
-                      marginBottom: 'var(--space-xs)',
-                    }}
-                  >
-                    <h3
-                      style={{
-                        fontSize: 'var(--font-size-lg)',
-                        fontWeight: 600,
-                        color: 'var(--color-text-primary)',
-                        margin: 0,
-                      }}
-                    >
-                      Project Atlas
-                    </h3>
-                    <Badge variant="default" size="sm">
-                      Internal
-                    </Badge>
-                  </div>
-                  <Stack
-                    direction="row"
-                    gap="lg"
-                    style={{
-                      fontSize: 'var(--font-size-sm)',
-                      color: 'var(--color-text-secondary)',
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 'var(--space-xs)',
-                      }}
-                    >
-                      <Users size={14} /> 5 workstreams
-                    </span>
-                    <span
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 'var(--space-xs)',
-                      }}
-                    >
-                      <Calendar size={14} /> Next milestone: Beta Launch
-                    </span>
-                  </Stack>
-                </div>
-                <Button onClick={() => navigate('/program/atlas')}>
-                  Open Dashboard →
-                </Button>
-              </div>
-            </Card>
-
-            <Card padding="lg">
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div>
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    marginBottom: 6,
+                  }}
+                >
                   <h3
                     style={{
-                      fontSize: 'var(--font-size-lg)',
+                      fontSize: 17,
                       fontWeight: 600,
-                      color: 'var(--color-text-tertiary)',
+                      color: 'var(--color-text-primary)',
                       margin: 0,
-                      marginBottom: 'var(--space-xs)',
                     }}
                   >
-                    Set up a new program
+                    Project Atlas
                   </h3>
-                  <p
-                    style={{
-                      fontSize: 'var(--font-size-sm)',
-                      color: 'var(--color-text-tertiary)',
-                      margin: 0,
-                    }}
-                  >
-                    Create a program to start generating automated updates for
-                    your team.
-                  </p>
+                  <Badge variant="default" size="sm">
+                    Internal
+                  </Badge>
                 </div>
-                <Button variant="secondary" disabled>
-                  Coming Soon
-                </Button>
-              </div>
-            </Card>
-          </Stack>
-        </div>
-
-        {/* How It Works Section */}
-        <div style={{ marginTop: 'var(--space-2xl)' }}>
-          <SectionHeader title="How It Works" />
-          <Stack gap="md" style={{ marginTop: 'var(--space-md)' }}>
-            {steps.map((step) => (
-              <Card key={step.number} padding="lg">
                 <div
-                  style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-md)' }}
+                  style={{
+                    fontSize: 13,
+                    color: 'var(--color-text-secondary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 16,
+                  }}
                 >
-                  <div
+                  <span>5 workstreams</span>
+                  <span
                     style={{
-                      width: 32,
-                      height: 32,
+                      width: 3,
+                      height: 3,
                       borderRadius: '50%',
-                      background: 'var(--color-interactive-primary)',
-                      color: '#fff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 700,
-                      fontSize: 'var(--font-size-sm)',
+                      background: 'var(--color-text-tertiary)',
+                      opacity: 0.5,
                       flexShrink: 0,
                     }}
-                  >
-                    {step.number}
-                  </div>
-                  <div>
-                    <h4
-                      style={{
-                        fontSize: 'var(--font-size-md)',
-                        fontWeight: 600,
-                        color: 'var(--color-text-primary)',
-                        margin: 0,
-                        marginBottom: 'var(--space-xs)',
-                      }}
-                    >
-                      {step.title}
-                    </h4>
-                    <p
-                      style={{
-                        fontSize: 'var(--font-size-sm)',
-                        color: 'var(--color-text-secondary)',
-                        margin: 0,
-                      }}
-                    >
-                      {step.description}
-                    </p>
-                  </div>
+                  />
+                  <span>Next milestone: Beta Launch</span>
                 </div>
-              </Card>
-            ))}
-          </Stack>
+              </div>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                style={{ flexShrink: 0, opacity: 0.35 }}
+              >
+                <path
+                  d="M7.5 4.5l5.5 5.5-5.5 5.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          </Card>
+
+          <div
+            style={{
+              border: '1.5px dashed var(--color-border-default)',
+              borderRadius: 16,
+              padding: 'var(--space-xl)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div>
+              <h3
+                style={{
+                  fontSize: 17,
+                  fontWeight: 600,
+                  color: 'var(--color-text-tertiary)',
+                  margin: 0,
+                  marginBottom: 4,
+                }}
+              >
+                Create a new program
+              </h3>
+              <p
+                style={{
+                  fontSize: 13,
+                  color: 'var(--color-text-tertiary)',
+                  margin: 0,
+                }}
+              >
+                Start generating automated updates for your team.
+              </p>
+            </div>
+            <Button variant="secondary" disabled>
+              Coming Soon
+            </Button>
+          </div>
+        </Stack>
+      </section>
+
+      {/* How It Works */}
+      <section style={{ marginTop: 64 }}>
+        <h2
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: 'var(--color-text-tertiary)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.08em',
+            margin: 0,
+            marginBottom: 24,
+          }}
+        >
+          How it works
+        </h2>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 32,
+          }}
+        >
+          {[
+            {
+              step: '01',
+              title: 'Create a program',
+              description:
+                'Name your program, set privacy, and invite your team.',
+            },
+            {
+              step: '02',
+              title: 'Configure workstreams',
+              description:
+                'Define workstreams, assign leads, and connect your data sources.',
+            },
+            {
+              step: '03',
+              title: 'Generate & distribute',
+              description:
+                'Cascade drafts updates from your sources. Review, edit, and publish.',
+            },
+          ].map((item) => (
+            <div key={item.step}>
+              <span
+                style={{
+                  fontSize: 28,
+                  fontWeight: 600,
+                  color: 'var(--color-border-default)',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1,
+                  display: 'block',
+                  marginBottom: 12,
+                }}
+              >
+                {item.step}
+              </span>
+              <h4
+                style={{
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: 'var(--color-text-primary)',
+                  margin: 0,
+                  marginBottom: 6,
+                }}
+              >
+                {item.title}
+              </h4>
+              <p
+                style={{
+                  fontSize: 13,
+                  color: 'var(--color-text-secondary)',
+                  margin: 0,
+                  lineHeight: 1.5,
+                }}
+              >
+                {item.description}
+              </p>
+            </div>
+          ))}
         </div>
+      </section>
     </div>
   );
 }

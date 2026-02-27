@@ -19,7 +19,7 @@ export function Button({
     justifyContent: 'center',
     gap: 'var(--space-sm)',
     border: 'none',
-    borderRadius: 'var(--radius-md)',
+    borderRadius: 'var(--radius-full)',
     fontWeight: 'var(--font-weight-medium)' as 'normal',
     transition: 'background var(--transition-fast), color var(--transition-fast)',
     cursor: props.disabled ? 'not-allowed' : 'pointer',

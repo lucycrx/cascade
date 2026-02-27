@@ -35,7 +35,7 @@ export function Card({
       style={{
         background: selected ? 'var(--color-bg-selected)' : 'var(--color-bg-primary)',
         border: `1px solid ${selected ? 'var(--color-interactive-primary)' : 'var(--color-border-subtle)'}`,
-        borderRadius: 'var(--radius-lg)',
+        borderRadius: '16px',
         padding: paddingMap[padding],
         transition: 'box-shadow var(--transition-fast), border-color var(--transition-fast)',
         cursor: onClick ? 'pointer' : undefined,
