@@ -15,7 +15,7 @@ import { useCurrentUser, MockUser } from '../hooks/useCurrentUser';
 import { useState } from 'react';
 
 const navItems = [
-  { to: '/program/atlas', icon: Home, label: 'Home' },
+  { to: '/program/atlas', icon: Home, label: 'Overview' },
   { to: '/program/atlas/activity', icon: Activity, label: 'Activity' },
   { to: '/program/atlas/config', icon: Settings, label: 'Config' },
   { to: '/program/atlas/admin', icon: Shield, label: 'Admin', requiredRole: 'program-lead' as const },

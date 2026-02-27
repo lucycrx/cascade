@@ -605,6 +605,7 @@ export const workstreamDependencies: WorkstreamDependency[] = [
 export const programConfig: ProgramConfig = {
   id: 'prog-atlas',
   name: 'Project Atlas',
+  description: 'A cross-functional initiative to unify our internal tooling platform. Atlas consolidates data pipelines, developer workflows, and stakeholder reporting into a single integrated system, reducing duplication and improving visibility across engineering, product, and operations.',
   privacy: 'team-only',
   archiveShareable: true,
 };

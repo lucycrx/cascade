@@ -1,4 +1,5 @@
 import { Stack } from '../design-system';
+import { SectionHeader } from '../design-system';
 import { ProgramHealthBanner } from '../components/ProgramHealthBanner';
 import { ActionItemsWidget } from '../components/ActionItemsWidget';
 import { WorkstreamOverviewWidget } from '../components/WorkstreamOverviewWidget';
@@ -7,6 +8,7 @@ import { MilestonesWidget } from '../components/MilestonesWidget';
 import { RecentActivityWidget } from '../components/RecentActivityWidget';
 import { DataSourceHealthWidget } from '../components/DataSourceHealthWidget';
 import { useCurrentUser } from '../hooks/useCurrentUser';
+import { programConfig } from '../data/mockData';
 
 export function HomePage() {
   const { currentUser } = useCurrentUser();
@@ -14,6 +16,20 @@ export function HomePage() {
 
   return (
     <Stack gap="lg" style={{ height: '100%' }}>
+      <div>
+        <SectionHeader title="Program Overview" />
+        <p
+          style={{
+            fontSize: 'var(--font-size-sm)',
+            color: 'var(--color-text-secondary)',
+            margin: 0,
+            marginTop: 'var(--space-sm)',
+            lineHeight: 1.5,
+          }}
+        >
+          {programConfig.description}
+        </p>
+      </div>
       <ProgramHealthBanner />
       <div
         style={{

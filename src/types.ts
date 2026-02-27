@@ -119,6 +119,7 @@ export interface TeamMember {
 export interface ProgramConfig {
   id: string;
   name: string;
+  description: string;
   privacy: 'public' | 'team-only';
   archiveShareable: boolean;
 }
