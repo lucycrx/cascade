@@ -10,46 +10,38 @@ export function LandingPage() {
       {/* Hero */}
       <section
         style={{
+          textAlign: 'center',
           paddingTop: 48,
           paddingBottom: 64,
         }}
       >
-        <div
+        <img
+          src={heroImage}
+          alt=""
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 20,
-            marginBottom: 14,
+            width: 100,
+            height: 100,
+            objectFit: 'contain',
+            marginBottom: 20,
+          }}
+        />
+        <h1
+          style={{
+            fontSize: '2.5rem',
+            fontWeight: 600,
+            letterSpacing: '-0.03em',
+            color: 'var(--color-text-primary)',
+            margin: 0,
+            lineHeight: 1.1,
           }}
         >
-          <img
-            src={heroImage}
-            alt=""
-            style={{
-              width: 56,
-              height: 56,
-              objectFit: 'contain',
-              flexShrink: 0,
-            }}
-          />
-          <h1
-            style={{
-              fontSize: '2.5rem',
-              fontWeight: 600,
-              letterSpacing: '-0.03em',
-              color: 'var(--color-text-primary)',
-              margin: 0,
-              lineHeight: 1.1,
-            }}
-          >
-            Cascade
-          </h1>
-        </div>
+          Cascade
+        </h1>
         <p
           style={{
             fontSize: '1.15rem',
             color: 'var(--color-text-secondary)',
-            marginTop: 0,
+            marginTop: 14,
             marginBottom: 0,
             fontWeight: 400,
             lineHeight: 1.5,
@@ -61,6 +53,7 @@ export function LandingPage() {
           style={{
             marginTop: 24,
             display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             gap: 12,
             fontSize: '0.8125rem',
