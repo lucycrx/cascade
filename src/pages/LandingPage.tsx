@@ -50,14 +50,7 @@ export function LandingPage() {
   const navigate = useNavigate();
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'var(--color-bg-secondary)',
-        padding: 'var(--space-2xl) var(--space-lg)',
-      }}
-    >
-      <div style={{ maxWidth: 800, margin: '0 auto' }}>
+    <div style={{ maxWidth: 800 }}>
         {/* Hero Section */}
         <Card padding="lg">
           <Stack gap="lg" align="center" style={{ textAlign: 'center' }}>
@@ -295,7 +288,6 @@ export function LandingPage() {
             ))}
           </Stack>
         </div>
-      </div>
     </div>
   );
 }

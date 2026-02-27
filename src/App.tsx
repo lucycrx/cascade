@@ -10,34 +10,26 @@ import AdminPage from './pages/AdminPage';
 import DecisionsPage from './pages/DecisionsPage';
 import ArchivePage from './pages/ArchivePage';
 
-function ProgramShell() {
-  return (
-    <AppDataProvider>
-      <div className="app-layout">
-        <a href="#main-content" className="skip-link">Skip to main content</a>
-        <Sidebar />
-        <main id="main-content" className="app-main" role="main">
-          <Routes>
-            <Route index element={<HomePage />} />
-            <Route path="activity" element={<ActivityPage />} />
-            <Route path="config" element={<WorkstreamConfigPage />} />
-            <Route path="admin" element={<AdminPage />} />
-            <Route path="decisions" element={<DecisionsPage />} />
-            <Route path="archive" element={<ArchivePage />} />
-          </Routes>
-        </main>
-      </div>
-    </AppDataProvider>
-  );
-}
-
 export default function App() {
   return (
     <UserProvider>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/program/atlas/*" element={<ProgramShell />} />
-      </Routes>
+      <AppDataProvider>
+        <div className="app-layout">
+          <a href="#main-content" className="skip-link">Skip to main content</a>
+          <Sidebar />
+          <main id="main-content" className="app-main" role="main">
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/program/atlas" element={<HomePage />} />
+              <Route path="/program/atlas/activity" element={<ActivityPage />} />
+              <Route path="/program/atlas/config" element={<WorkstreamConfigPage />} />
+              <Route path="/program/atlas/admin" element={<AdminPage />} />
+              <Route path="/program/atlas/decisions" element={<DecisionsPage />} />
+              <Route path="/program/atlas/archive" element={<ArchivePage />} />
+            </Routes>
+          </main>
+        </div>
+      </AppDataProvider>
     </UserProvider>
   );
 }
