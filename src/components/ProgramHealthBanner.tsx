@@ -118,6 +118,17 @@ export function ProgramHealthBanner() {
               </>
             )}
           </Stack>
+          <p
+            style={{
+              fontSize: 'var(--font-size-sm)',
+              color: 'var(--color-text-secondary)',
+              margin: 0,
+              marginTop: 'var(--space-sm)',
+              lineHeight: 1.5,
+            }}
+          >
+            {programConfig.description}
+          </p>
         </div>
 
         <div
