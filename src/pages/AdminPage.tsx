@@ -21,7 +21,7 @@ import {
 } from '../data/mockData';
 import {
   Workstream, Goal, ProgramMilestone, TeamMember,
-  ProgramConfig, DistributionChannel,
+  ProgramConfig, DistributionChannel, Deliverable, DeliverableStatus,
 } from '../types';
 
 export default function AdminPage() {
@@ -46,6 +46,7 @@ export default function AdminPage() {
     { id: 'team', label: 'Team', content: <TeamRoster /> },
     { id: 'privacy', label: 'Privacy', content: <PrivacyConfig /> },
     { id: 'channels', label: 'Channels', content: <ChannelsConfig /> },
+    { id: 'deliverables', label: 'Deliverables', content: <DeliverablesAdmin /> },
     { id: 'composer', label: 'Composer', content: <UpdateComposer /> },
   ];
 
@@ -386,6 +387,97 @@ function UpdateComposer() {
           <Button disabled={!content.trim() || selectedChs.length === 0}><Send size={14} /> Publish Update</Button>
         </Stack>
       </div>
+    </Stack>
+  );
+}
+
+// ===== Deliverables Admin =====
+function DeliverablesAdmin() {
+  const { deliverables, addDeliverable, deleteDeliverable } = useAppData();
+  const [showAdd, setShowAdd] = useState(false);
+  const [title, setTitle] = useState('');
+  const [wsId, setWsId] = useState(initialWorkstreams[0].id);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [status, setStatus] = useState<DeliverableStatus>('not-started');
+  const [progress, setProgress] = useState('0');
+  const [assignee, setAssignee] = useState('');
+
+  const handleAdd = () => {
+    if (!title.trim() || !startDate || !endDate) return;
+    addDeliverable({
+      id: `del-${Date.now()}`,
+      workstreamId: wsId,
+      title: title.trim(),
+      startDate,
+      endDate,
+      status,
+      progress: Number(progress),
+      assignee: assignee.trim() || undefined,
+    });
+    setTitle('');
+    setStartDate('');
+    setEndDate('');
+    setStatus('not-started');
+    setProgress('0');
+    setAssignee('');
+    setShowAdd(false);
+  };
+
+  const delColumns: Column<Deliverable>[] = [
+    {
+      key: 'workstream',
+      header: 'Workstream',
+      width: '120px',
+      render: (d) => {
+        const ws = initialWorkstreams.find((w) => w.id === d.workstreamId);
+        return <Badge variant="default" size="sm">{ws?.name ?? d.workstreamId}</Badge>;
+      },
+    },
+    { key: 'title', header: 'Title', render: (d) => <span style={{ fontWeight: 500 }}>{d.title}</span> },
+    { key: 'dates', header: 'Dates', width: '160px', render: (d) => <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{d.startDate} → {d.endDate}</span> },
+    { key: 'status', header: 'Status', width: '110px', render: (d) => <Badge variant={d.status === 'completed' ? 'success' : d.status === 'blocked' ? 'error' : d.status === 'in-progress' ? 'info' : 'default'} size="sm">{d.status}</Badge> },
+    { key: 'progress', header: 'Progress', width: '80px', render: (d) => <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{d.progress}%</span> },
+    { key: 'assignee', header: 'Assignee', width: '120px', render: (d) => <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>{d.assignee ?? '—'}</span> },
+    { key: 'actions', header: '', width: '48px', align: 'right', render: (d) => <Button variant="ghost" size="sm" onClick={() => deleteDeliverable(d.id)}><Trash2 size={14} /></Button> },
+  ];
+
+  return (
+    <Stack gap="lg">
+      <SectionHeader title="All Deliverables" count={deliverables.length} action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus size={14} /> Add Deliverable</Button>} />
+      <Table compact columns={delColumns} data={deliverables} rowKey={(d) => d.id} emptyMessage="No deliverables configured." />
+      <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add Deliverable" width={500}>
+        <Stack gap="lg">
+          <Select
+            label="Workstream"
+            value={wsId}
+            onChange={(e) => setWsId(e.target.value)}
+            options={initialWorkstreams.map((ws) => ({ value: ws.id, label: ws.name }))}
+          />
+          <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. API v3 Migration" />
+          <Stack direction="row" gap="md">
+            <Input label="Start Date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            <Input label="End Date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </Stack>
+          <Select
+            label="Status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as DeliverableStatus)}
+            options={[
+              { value: 'not-started', label: 'Not Started' },
+              { value: 'in-progress', label: 'In Progress' },
+              { value: 'completed', label: 'Completed' },
+              { value: 'blocked', label: 'Blocked' },
+            ]}
+          />
+          <Input label="Progress (%)" type="number" value={progress} onChange={(e) => setProgress(e.target.value)} />
+          <Input label="Assignee (optional)" value={assignee} onChange={(e) => setAssignee(e.target.value)} placeholder="e.g. Alex Chen" />
+          <Stack direction="row" gap="sm" justify="flex-end">
+            <Button variant="secondary" onClick={() => setShowAdd(false)}>Cancel</Button>
+            <Button onClick={handleAdd} disabled={!title.trim() || !startDate || !endDate}>Add</Button>
+          </Stack>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }

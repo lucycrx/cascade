@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Plus, Sparkles, RotateCcw, AlertTriangle } from 'lucide-react';
-import { Card, Button, Modal, Input, Select, Toggle, Stack, Badge } from '../design-system';
+import { Plus, Sparkles, RotateCcw, AlertTriangle, Trash2 } from 'lucide-react';
+import { Card, Button, Modal, Input, Select, Toggle, Stack, Badge, SectionHeader, Table } from '../design-system';
+import type { Column } from '../design-system/Table';
 import { PageHeader } from '../components/PageHeader';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
 import { DataSourceIcon } from '../components/DataSourceIcon';
@@ -22,8 +23,10 @@ import {
   UpdateStatus,
   EventType,
   DecisionStatus,
+  DeliverableStatus,
   TimelineEvent,
   Decision,
+  Deliverable,
 } from '../types';
 
 export default function WorkstreamConfigPage() {
@@ -156,6 +159,7 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
   );
   const [showAddSource, setShowAddSource] = useState(false);
   const [showFlagEvent, setShowFlagEvent] = useState(false);
+  const [showAddDeliverable, setShowAddDeliverable] = useState(false);
 
   // -- Generate Update state
   const [generating, setGenerating] = useState(false);
@@ -388,6 +392,9 @@ function OwnerConfigPanel({ ws }: { ws: Workstream }) {
         )}
       </Card>
 
+      {/* Deliverables */}
+      <DeliverablesSection workstreamId={ws.id} showAdd={showAddDeliverable} setShowAdd={setShowAddDeliverable} />
+
       {/* Data Sources */}
       <Card padding="lg">
         <div
@@ -606,36 +613,66 @@ function DataSourceCard({ source }: { source: DataSource }) {
 
 function ReadOnlyCard({ ws }: { ws: Workstream }) {
   const wsConfig = workstreamConfigs.find((c) => c.workstreamId === ws.id);
+  const { deliverables } = useAppData();
   const sourceCount = wsConfig?.dataSources.length || 0;
+  const wsDeliverables = deliverables.filter((d) => d.workstreamId === ws.id);
 
   return (
-    <Card padding="lg">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <h3 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 'var(--font-weight-semibold)', margin: 0 }}>
-          {ws.name}
-        </h3>
-        <WorkstreamStatusBadge status={ws.status} />
-      </div>
-      <Stack gap="sm" style={{ marginTop: 'var(--space-lg)' }}>
-        <InfoRow label="Lead" value={ws.lead} />
-        <InfoRow label="Sources connected" value={String(sourceCount)} />
-        <InfoRow label="Writing style" value={wsConfig?.writingStyle.replace('-', ' ') || '—'} />
-        <InfoRow label="Update cadence" value={wsConfig?.notifications.cadence || '—'} />
-      </Stack>
-      <div
-        style={{
-          marginTop: 'var(--space-xl)',
-          padding: 'var(--space-md)',
-          background: 'var(--color-bg-secondary)',
-          borderRadius: 'var(--radius-md)',
-          fontSize: 'var(--font-size-sm)',
-          color: 'var(--color-text-tertiary)',
-          textAlign: 'center',
-        }}
-      >
-        You don't have edit access to this workstream's configuration.
-      </div>
-    </Card>
+    <Stack gap="lg">
+      <Card padding="lg">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <h3 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 'var(--font-weight-semibold)', margin: 0 }}>
+            {ws.name}
+          </h3>
+          <WorkstreamStatusBadge status={ws.status} />
+        </div>
+        <Stack gap="sm" style={{ marginTop: 'var(--space-lg)' }}>
+          <InfoRow label="Lead" value={ws.lead} />
+          <InfoRow label="Sources connected" value={String(sourceCount)} />
+          <InfoRow label="Writing style" value={wsConfig?.writingStyle.replace('-', ' ') || '—'} />
+          <InfoRow label="Update cadence" value={wsConfig?.notifications.cadence || '—'} />
+        </Stack>
+        <div
+          style={{
+            marginTop: 'var(--space-xl)',
+            padding: 'var(--space-md)',
+            background: 'var(--color-bg-secondary)',
+            borderRadius: 'var(--radius-md)',
+            fontSize: 'var(--font-size-sm)',
+            color: 'var(--color-text-tertiary)',
+            textAlign: 'center',
+          }}
+        >
+          You don't have edit access to this workstream's configuration.
+        </div>
+      </Card>
+      {wsDeliverables.length > 0 && (
+        <Card padding="lg">
+          <SectionHeader title="Deliverables" count={wsDeliverables.length} />
+          <Stack gap="sm" style={{ marginTop: 'var(--space-md)' }}>
+            {wsDeliverables.map((d) => (
+              <div
+                key={d.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-md)',
+                  padding: 'var(--space-sm)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border-subtle)',
+                }}
+              >
+                <span style={{ flex: 1, fontSize: 'var(--font-size-sm)', fontWeight: 500 }}>{d.title}</span>
+                <Badge variant={d.status === 'completed' ? 'success' : d.status === 'blocked' ? 'error' : d.status === 'in-progress' ? 'info' : 'default'} size="sm">
+                  {d.status}
+                </Badge>
+                <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{d.progress}%</span>
+              </div>
+            ))}
+          </Stack>
+        </Card>
+      )}
+    </Stack>
   );
 }
 
@@ -896,6 +933,125 @@ function AddSourceModal({
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
           <Button onClick={handleSubmit} disabled={!name.trim() || !url.trim()}>Add Source</Button>
         </div>
+      </Stack>
+    </Modal>
+  );
+}
+
+// -- Deliverables Section ---------------------------------------------------
+
+function DeliverablesSection({
+  workstreamId,
+  showAdd,
+  setShowAdd,
+}: {
+  workstreamId: string;
+  showAdd: boolean;
+  setShowAdd: (v: boolean) => void;
+}) {
+  const { deliverables, addDeliverable, deleteDeliverable } = useAppData();
+  const wsDeliverables = deliverables.filter((d) => d.workstreamId === workstreamId);
+
+  const deliverableColumns: Column<Deliverable>[] = [
+    { key: 'title', header: 'Title', render: (d) => <span style={{ fontWeight: 500 }}>{d.title}</span> },
+    { key: 'dates', header: 'Dates', width: '160px', render: (d) => <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{d.startDate} → {d.endDate}</span> },
+    { key: 'status', header: 'Status', width: '110px', render: (d) => <Badge variant={d.status === 'completed' ? 'success' : d.status === 'blocked' ? 'error' : d.status === 'in-progress' ? 'info' : 'default'} size="sm">{d.status}</Badge> },
+    { key: 'progress', header: 'Progress', width: '80px', render: (d) => <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{d.progress}%</span> },
+    { key: 'actions', header: '', width: '48px', align: 'right', render: (d) => <Button variant="ghost" size="sm" onClick={() => deleteDeliverable(d.id)}><Trash2 size={14} /></Button> },
+  ];
+
+  return (
+    <Card padding="lg">
+      <SectionHeader
+        title="Deliverables"
+        count={wsDeliverables.length}
+        action={
+          <Button size="sm" onClick={() => setShowAdd(true)}>
+            <Plus size={14} /> Add Deliverable
+          </Button>
+        }
+      />
+      <div style={{ marginTop: 'var(--space-md)' }}>
+        <Table compact columns={deliverableColumns} data={wsDeliverables} rowKey={(d) => d.id} emptyMessage="No deliverables yet." />
+      </div>
+      <AddDeliverableModal
+        open={showAdd}
+        onClose={() => setShowAdd(false)}
+        workstreamId={workstreamId}
+        onAdd={(d) => {
+          addDeliverable(d);
+          setShowAdd(false);
+        }}
+      />
+    </Card>
+  );
+}
+
+// -- Add Deliverable Modal --------------------------------------------------
+
+function AddDeliverableModal({
+  open,
+  onClose,
+  workstreamId,
+  onAdd,
+}: {
+  open: boolean;
+  onClose: () => void;
+  workstreamId: string;
+  onAdd: (deliverable: Deliverable) => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [status, setStatus] = useState<DeliverableStatus>('not-started');
+  const [progress, setProgress] = useState('0');
+  const [assignee, setAssignee] = useState('');
+
+  const handleSubmit = () => {
+    if (!title.trim() || !startDate || !endDate) return;
+    onAdd({
+      id: `del-${Date.now()}`,
+      workstreamId,
+      title: title.trim(),
+      startDate,
+      endDate,
+      status,
+      progress: Number(progress),
+      assignee: assignee.trim() || undefined,
+    });
+    setTitle('');
+    setStartDate('');
+    setEndDate('');
+    setStatus('not-started');
+    setProgress('0');
+    setAssignee('');
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title="Add Deliverable" width={500}>
+      <Stack gap="lg">
+        <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. API v3 Migration" />
+        <Stack direction="row" gap="md">
+          <Input label="Start Date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          <Input label="End Date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+        </Stack>
+        <Select
+          label="Status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value as DeliverableStatus)}
+          options={[
+            { value: 'not-started', label: 'Not Started' },
+            { value: 'in-progress', label: 'In Progress' },
+            { value: 'completed', label: 'Completed' },
+            { value: 'blocked', label: 'Blocked' },
+          ]}
+        />
+        <Input label="Progress (%)" type="number" value={progress} onChange={(e) => setProgress(e.target.value)} />
+        <Input label="Assignee (optional)" value={assignee} onChange={(e) => setAssignee(e.target.value)} placeholder="e.g. Alex Chen" />
+        <Stack direction="row" gap="sm" justify="flex-end">
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button onClick={handleSubmit} disabled={!title.trim() || !startDate || !endDate}>Add</Button>
+        </Stack>
       </Stack>
     </Modal>
   );
