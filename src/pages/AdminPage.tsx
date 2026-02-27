@@ -3,8 +3,9 @@ import {
   Plus, Trash2, Lock, Send, GitMerge, Flag,
 } from 'lucide-react';
 import {
-  Card, Button, Modal, Input, Select, Toggle, Stack, Badge, Avatar, Tabs,
+  Card, Button, Modal, Input, Select, Toggle, Stack, Badge, Avatar, Tabs, SectionHeader, Table,
 } from '../design-system';
+import type { Column } from '../design-system/Table';
 import { PageHeader } from '../components/PageHeader';
 import { WorkstreamStatusBadge } from '../components/WorkstreamStatusBadge';
 import { useCurrentUser } from '../hooks/useCurrentUser';
@@ -56,15 +57,6 @@ export default function AdminPage() {
   );
 }
 
-function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
-      <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, margin: 0 }}>{title}</h3>
-      {action}
-    </div>
-  );
-}
-
 // ===== Workstream Management =====
 function WorkstreamMgmt() {
   const [wsList, setWsList] = useState<Workstream[]>([...initialWorkstreams]);
@@ -79,28 +71,19 @@ function WorkstreamMgmt() {
     setNewName(''); setNewLead(''); setNewDesc(''); setShowAdd(false);
   };
 
+  const wsColumns: Column<Workstream & { _index: number }>[] = [
+    { key: 'num', header: '#', width: '48px', render: (ws) => <span style={{ color: 'var(--color-text-tertiary)', fontSize: 'var(--font-size-xs)' }}>{ws._index}</span> },
+    { key: 'name', header: 'Name', render: (ws) => <div><div style={{ fontWeight: 500 }}>{ws.name}</div><div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>Lead: {ws.lead}</div></div> },
+    { key: 'status', header: 'Status', width: '120px', render: (ws) => <WorkstreamStatusBadge status={ws.status} /> },
+    { key: 'actions', header: '', width: '48px', align: 'right', render: (ws) => <Button variant="ghost" size="sm" onClick={() => setWsList(wsList.filter((w) => w.id !== ws.id))}><Trash2 size={14} /></Button> },
+  ];
+
+  const wsData = wsList.map((ws, i) => ({ ...ws, _index: i + 1 }));
+
   return (
     <Stack gap="lg">
-      <SectionHeader title="Workstream Management" action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus size={14} /> Add Workstream</Button>} />
-      <Stack gap="sm">
-        {wsList.map((ws, i) => (
-          <Card key={ws.id} padding="md">
-            <Stack direction="row" align="center" justify="space-between">
-              <Stack direction="row" align="center" gap="md">
-                <span style={{ color: 'var(--color-text-tertiary)', fontSize: 'var(--font-size-xs)', width: 20 }}>{i + 1}</span>
-                <div>
-                  <div style={{ fontWeight: 500 }}>{ws.name}</div>
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>Lead: {ws.lead}</div>
-                </div>
-              </Stack>
-              <Stack direction="row" align="center" gap="sm">
-                <WorkstreamStatusBadge status={ws.status} />
-                <Button variant="ghost" size="sm" onClick={() => setWsList(wsList.filter((w) => w.id !== ws.id))}><Trash2 size={14} /></Button>
-              </Stack>
-            </Stack>
-          </Card>
-        ))}
-      </Stack>
+      <SectionHeader title="Workstream Management" count={wsList.length} action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus size={14} /> Add Workstream</Button>} />
+      <Table compact columns={wsColumns} data={wsData} rowKey={(ws) => ws.id} />
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add Workstream">
         <Stack gap="lg">
           <Input label="Name" value={newName} onChange={(e) => setNewName(e.target.value)} />
@@ -130,28 +113,18 @@ function GoalsConfig() {
     setGName(''); setGTarget(''); setGUnit('%'); setShowAdd(false);
   };
 
+  const goalColumns: Column<Goal>[] = [
+    { key: 'name', header: 'Name', render: (g) => <span style={{ fontWeight: 500 }}>{g.name}</span> },
+    { key: 'progress', header: 'Current / Target', width: '140px', render: (g) => <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{g.current} / {g.target} {g.unit}</span> },
+    { key: 'trend', header: 'Trend', width: '80px', render: (g) => <Badge variant="default" size="sm">{g.trend}</Badge> },
+    { key: 'workstreams', header: 'Workstreams', render: (g) => <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>{(g.workstreamIds || []).map((wsId) => { const ws = initialWorkstreams.find((w) => w.id === wsId); return ws ? <Badge key={wsId} variant="default" size="sm">{ws.name}</Badge> : null; })}</div> },
+    { key: 'actions', header: '', width: '48px', align: 'right', render: (g) => <Button variant="ghost" size="sm" onClick={() => setGoalsList(goalsList.filter((x) => x.id !== g.id))}><Trash2 size={14} /></Button> },
+  ];
+
   return (
     <Stack gap="lg">
-      <SectionHeader title="Goals Configuration" action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus size={14} /> Add Goal</Button>} />
-      <Stack gap="sm">
-        {goalsList.map((g) => (
-          <Card key={g.id} padding="md">
-            <Stack direction="row" align="center" justify="space-between">
-              <div>
-                <div style={{ fontWeight: 500 }}>{g.name}</div>
-                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{g.current} / {g.target} {g.unit}</div>
-              </div>
-              <Stack direction="row" align="center" gap="sm">
-                {(g.workstreamIds || []).map((wsId) => {
-                  const ws = initialWorkstreams.find((w) => w.id === wsId);
-                  return ws ? <Badge key={wsId} variant="default" size="sm">{ws.name}</Badge> : null;
-                })}
-                <Button variant="ghost" size="sm" onClick={() => setGoalsList(goalsList.filter((x) => x.id !== g.id))}><Trash2 size={14} /></Button>
-              </Stack>
-            </Stack>
-          </Card>
-        ))}
-      </Stack>
+      <SectionHeader title="Goals Configuration" count={goalsList.length} action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus size={14} /> Add Goal</Button>} />
+      <Table compact columns={goalColumns} data={goalsList} rowKey={(g) => g.id} />
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add Goal">
         <Stack gap="lg">
           <Input label="Goal Name" value={gName} onChange={(e) => setGName(e.target.value)} />
@@ -180,30 +153,19 @@ function MilestonesConfig() {
     setMTitle(''); setMDate(''); setShowAdd(false);
   };
 
+  const sortedMilestones = [...milestones].sort((a, b) => new Date(a.targetDate).getTime() - new Date(b.targetDate).getTime());
+
+  const milestoneColumns: Column<ProgramMilestone>[] = [
+    { key: 'status', header: 'Status', width: '100px', render: (m) => <Badge variant={m.status === 'completed' ? 'success' : m.status === 'missed' ? 'error' : 'info'} size="sm">{m.status}</Badge> },
+    { key: 'title', header: 'Title', render: (m) => <span style={{ fontWeight: 500 }}>{m.title}</span> },
+    { key: 'date', header: 'Target Date', width: '160px', render: (m) => <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{new Date(m.targetDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span> },
+    { key: 'actions', header: '', width: '48px', align: 'right', render: (m) => <Button variant="ghost" size="sm" onClick={() => setMilestones(milestones.filter((x) => x.id !== m.id))}><Trash2 size={14} /></Button> },
+  ];
+
   return (
     <Stack gap="lg">
-      <SectionHeader title="Program Milestones" action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus size={14} /> Add Milestone</Button>} />
-      <Stack gap="sm">
-        {milestones.sort((a, b) => new Date(a.targetDate).getTime() - new Date(b.targetDate).getTime()).map((m) => (
-          <Card key={m.id} padding="md">
-            <Stack direction="row" align="center" justify="space-between">
-              <Stack direction="row" align="center" gap="md">
-                <Flag size={16} style={{ color: m.status === 'completed' ? 'var(--color-status-success)' : m.status === 'missed' ? 'var(--color-status-error)' : 'var(--color-interactive-primary)' }} />
-                <div>
-                  <div style={{ fontWeight: 500 }}>{m.title}</div>
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-                    {new Date(m.targetDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                  </div>
-                </div>
-              </Stack>
-              <Stack direction="row" align="center" gap="sm">
-                <Badge variant={m.status === 'completed' ? 'success' : m.status === 'missed' ? 'error' : 'info'} size="sm">{m.status}</Badge>
-                <Button variant="ghost" size="sm" onClick={() => setMilestones(milestones.filter((x) => x.id !== m.id))}><Trash2 size={14} /></Button>
-              </Stack>
-            </Stack>
-          </Card>
-        ))}
-      </Stack>
+      <SectionHeader title="Program Milestones" count={milestones.length} action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus size={14} /> Add Milestone</Button>} />
+      <Table compact columns={milestoneColumns} data={sortedMilestones} rowKey={(m) => m.id} />
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add Milestone">
         <Stack gap="lg">
           <Input label="Title" value={mTitle} onChange={(e) => setMTitle(e.target.value)} />
@@ -287,29 +249,23 @@ function TeamRoster() {
     setInvName(''); setInvRole('stakeholder'); setShowInvite(false);
   };
 
+  const memberColumns: Column<TeamMember>[] = [
+    { key: 'name', header: 'Name', render: (m) => (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+        <Avatar name={m.name} size={28} />
+        <div>
+          <div style={{ fontWeight: 500, fontSize: 'var(--font-size-sm)' }}>{m.name}</div>
+          {m.workstreamId && <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{initialWorkstreams.find((w) => w.id === m.workstreamId)?.name}</div>}
+        </div>
+      </div>
+    )},
+    { key: 'role', header: 'Role', width: '140px', render: (m) => <Badge variant={m.role === 'program-lead' ? 'info' : m.role === 'workstream-lead' ? 'success' : 'default'} size="sm">{m.role.replace('-', ' ')}</Badge> },
+  ];
+
   return (
     <Stack gap="lg">
-      <SectionHeader title="Team Roster" action={<Button size="sm" onClick={() => setShowInvite(true)}><Plus size={14} /> Invite</Button>} />
-      <Stack gap="sm">
-        {members.map((m) => (
-          <Card key={m.id} padding="sm">
-            <Stack direction="row" align="center" gap="md">
-              <Avatar name={m.name} size={36} />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 500, fontSize: 'var(--font-size-sm)' }}>{m.name}</div>
-                {m.workstreamId && (
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-                    {initialWorkstreams.find((w) => w.id === m.workstreamId)?.name}
-                  </div>
-                )}
-              </div>
-              <Badge variant={m.role === 'program-lead' ? 'info' : m.role === 'workstream-lead' ? 'success' : 'default'} size="sm">
-                {m.role.replace('-', ' ')}
-              </Badge>
-            </Stack>
-          </Card>
-        ))}
-      </Stack>
+      <SectionHeader title="Team Roster" count={members.length} action={<Button size="sm" onClick={() => setShowInvite(true)}><Plus size={14} /> Invite</Button>} />
+      <Table compact columns={memberColumns} data={members} rowKey={(m) => m.id} />
       <Modal open={showInvite} onClose={() => setShowInvite(false)} title="Invite Team Member">
         <Stack gap="lg">
           <Input label="Name" value={invName} onChange={(e) => setInvName(e.target.value)} />
@@ -353,25 +309,23 @@ function PrivacyConfig() {
 // ===== Channels =====
 function ChannelsConfig() {
   const [channels, setChannels] = useState<DistributionChannel[]>([...initialChannels]);
+  const channelColumns: Column<DistributionChannel>[] = [
+    { key: 'name', header: 'Channel', render: (ch) => (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+        <Send size={16} style={{ color: 'var(--color-text-secondary)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontWeight: 500, fontSize: 'var(--font-size-sm)' }}>{ch.name}</div>
+          <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', textTransform: 'capitalize' }}>{ch.type}</div>
+        </div>
+      </div>
+    )},
+    { key: 'enabled', header: 'Enabled', width: '80px', align: 'right', render: (ch) => <Toggle checked={ch.enabled} onChange={(checked) => setChannels(channels.map((c) => c.id === ch.id ? { ...c, enabled: checked } : c))} /> },
+  ];
+
   return (
     <Stack gap="lg">
-      <SectionHeader title="Distribution Channels" />
-      <Stack gap="sm">
-        {channels.map((ch) => (
-          <Card key={ch.id} padding="md">
-            <Stack direction="row" align="center" justify="space-between">
-              <Stack direction="row" align="center" gap="md">
-                <Send size={16} style={{ color: 'var(--color-text-secondary)' }} />
-                <div>
-                  <div style={{ fontWeight: 500, fontSize: 'var(--font-size-sm)' }}>{ch.name}</div>
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', textTransform: 'capitalize' }}>{ch.type}</div>
-                </div>
-              </Stack>
-              <Toggle checked={ch.enabled} onChange={(checked) => setChannels(channels.map((c) => c.id === ch.id ? { ...c, enabled: checked } : c))} />
-            </Stack>
-          </Card>
-        ))}
-      </Stack>
+      <SectionHeader title="Distribution Channels" count={channels.length} />
+      <Table compact columns={channelColumns} data={channels} rowKey={(ch) => ch.id} />
     </Stack>
   );
 }
