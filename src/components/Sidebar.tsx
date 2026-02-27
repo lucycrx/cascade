@@ -8,13 +8,15 @@ import {
   Archive,
   UserCircle,
   ChevronDown,
-  ArrowLeft,
+  ChevronRight,
+  Plus,
+  Layers,
 } from 'lucide-react';
 import { Avatar } from '../design-system/Avatar';
 import { useCurrentUser, MockUser } from '../hooks/useCurrentUser';
 import { useState } from 'react';
 
-const navItems = [
+const programNavItems = [
   { to: '/program/atlas', icon: Home, label: 'Overview' },
   { to: '/program/atlas/activity', icon: Activity, label: 'Activity' },
   { to: '/program/atlas/config', icon: Settings, label: 'Config' },
@@ -26,6 +28,7 @@ const navItems = [
 export function Sidebar() {
   const { currentUser, setCurrentUser, users } = useCurrentUser();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [atlasExpanded, setAtlasExpanded] = useState(true);
 
   return (
     <aside
@@ -43,22 +46,8 @@ export function Sidebar() {
         zIndex: 10,
       }}
     >
+      {/* Brand header */}
       <div style={{ padding: 'var(--space-xl) var(--space-lg)', borderBottom: '1px solid var(--color-border-subtle)' }}>
-        <Link
-          to="/"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'var(--space-xs)',
-            fontSize: 'var(--font-size-xs)',
-            color: 'var(--color-text-tertiary)',
-            textDecoration: 'none',
-            marginBottom: 'var(--space-sm)',
-          }}
-        >
-          <ArrowLeft size={12} />
-          Back to Home
-        </Link>
         <h1 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 700, color: 'var(--color-interactive-primary)', margin: 0 }}>
           Cascade
         </h1>
@@ -67,35 +56,123 @@ export function Sidebar() {
         </span>
       </div>
 
-      <nav aria-label="Main navigation" style={{ flex: 1, padding: 'var(--space-sm)' }}>
-        {navItems.map((item) => {
-          if (item.requiredRole && currentUser.role !== item.requiredRole) return null;
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/program/atlas'}
-              style={({ isActive }) => ({
-                display: 'flex',
-                alignItems: 'center',
-                gap: 'var(--space-md)',
-                padding: 'var(--space-sm) var(--space-md)',
-                borderRadius: 'var(--radius-md)',
-                color: isActive ? 'var(--color-interactive-primary)' : 'var(--color-text-secondary)',
-                background: isActive ? 'var(--color-bg-selected)' : 'transparent',
-                fontWeight: isActive ? 600 : 400,
-                fontSize: 'var(--font-size-sm)',
-                textDecoration: 'none',
-                transition: 'all var(--transition-fast)',
-                marginBottom: 2,
-              })}
-            >
-              <Icon size={18} />
-              {item.label}
-            </NavLink>
-          );
-        })}
+      <nav aria-label="Main navigation" style={{ flex: 1, padding: 'var(--space-sm)', overflowY: 'auto' }}>
+        {/* Home link */}
+        <NavLink
+          to="/"
+          end
+          style={({ isActive }) => ({
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-md)',
+            padding: 'var(--space-sm) var(--space-md)',
+            borderRadius: 'var(--radius-md)',
+            color: isActive ? 'var(--color-interactive-primary)' : 'var(--color-text-secondary)',
+            background: isActive ? 'var(--color-bg-selected)' : 'transparent',
+            fontWeight: isActive ? 600 : 400,
+            fontSize: 'var(--font-size-sm)',
+            textDecoration: 'none',
+            transition: 'all var(--transition-fast)',
+            marginBottom: 2,
+          })}
+        >
+          <Home size={18} />
+          Home
+        </NavLink>
+
+        {/* Divider */}
+        <div style={{ height: 1, background: 'var(--color-border-subtle)', margin: 'var(--space-sm) var(--space-md)' }} />
+
+        {/* Project Atlas expandable section */}
+        <button
+          onClick={() => setAtlasExpanded(!atlasExpanded)}
+          aria-expanded={atlasExpanded}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-sm)',
+            width: '100%',
+            padding: 'var(--space-sm) var(--space-md)',
+            border: 'none',
+            background: 'transparent',
+            borderRadius: 'var(--radius-md)',
+            cursor: 'pointer',
+            fontSize: 'var(--font-size-xs)',
+            fontWeight: 600,
+            color: 'var(--color-text-tertiary)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+            transition: 'all var(--transition-fast)',
+          }}
+        >
+          <Layers size={14} />
+          <span style={{ flex: 1, textAlign: 'left' }}>Project Atlas</span>
+          <ChevronDown
+            size={14}
+            style={{
+              transition: 'transform var(--transition-fast)',
+              transform: atlasExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+            }}
+          />
+        </button>
+
+        {atlasExpanded && (
+          <div style={{ paddingLeft: 'var(--space-sm)' }}>
+            {programNavItems.map((item) => {
+              if (item.requiredRole && currentUser.role !== item.requiredRole) return null;
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/program/atlas'}
+                  style={({ isActive }) => ({
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--space-md)',
+                    padding: 'var(--space-sm) var(--space-md)',
+                    borderRadius: 'var(--radius-md)',
+                    color: isActive ? 'var(--color-interactive-primary)' : 'var(--color-text-secondary)',
+                    background: isActive ? 'var(--color-bg-selected)' : 'transparent',
+                    fontWeight: isActive ? 600 : 400,
+                    fontSize: 'var(--font-size-sm)',
+                    textDecoration: 'none',
+                    transition: 'all var(--transition-fast)',
+                    marginBottom: 2,
+                  })}
+                >
+                  <Icon size={18} />
+                  {item.label}
+                </NavLink>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Divider */}
+        <div style={{ height: 1, background: 'var(--color-border-subtle)', margin: 'var(--space-sm) var(--space-md)' }} />
+
+        {/* Add new program */}
+        <button
+          disabled
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-md)',
+            width: '100%',
+            padding: 'var(--space-sm) var(--space-md)',
+            border: 'none',
+            background: 'transparent',
+            borderRadius: 'var(--radius-md)',
+            cursor: 'default',
+            fontSize: 'var(--font-size-sm)',
+            color: 'var(--color-text-tertiary)',
+            opacity: 0.7,
+          }}
+        >
+          <Plus size={18} />
+          Add new program
+        </button>
       </nav>
 
       <div
