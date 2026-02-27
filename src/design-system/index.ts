@@ -14,3 +14,4 @@ export { Modal } from './Modal';
 export { Tabs } from './Tabs';
 export { EmptyState } from './EmptyState';
 export { SectionHeader } from './SectionHeader';
+export { Table } from './Table';
