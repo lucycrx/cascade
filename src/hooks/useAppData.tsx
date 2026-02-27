@@ -3,8 +3,9 @@ import {
   updates as initialUpdates,
   timelineEvents as initialTimelineEvents,
   decisions as initialDecisions,
+  deliverables as initialDeliverables,
 } from '../data/mockData';
-import type { Update, TimelineEvent, Decision } from '../types';
+import type { Update, TimelineEvent, Decision, Deliverable } from '../types';
 
 interface AppDataContextValue {
   updates: Update[];
@@ -16,6 +17,10 @@ interface AppDataContextValue {
   decisions: Decision[];
   addDecision: (decision: Decision) => void;
   addDecisionComment: (decisionId: string, content: string, author: string) => void;
+  deliverables: Deliverable[];
+  addDeliverable: (deliverable: Deliverable) => void;
+  updateDeliverable: (id: string, updates: Partial<Deliverable>) => void;
+  deleteDeliverable: (id: string) => void;
 }
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
@@ -24,6 +29,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [updates, setUpdates] = useState<Update[]>(initialUpdates);
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>(initialTimelineEvents);
   const [decisions, setDecisions] = useState<Decision[]>(initialDecisions);
+  const [deliverables, setDeliverables] = useState<Deliverable[]>(initialDeliverables);
 
   const addUpdate = useCallback((update: Update) => {
     setUpdates((prev) => [...prev, update]);
@@ -83,6 +89,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const addDeliverable = useCallback((deliverable: Deliverable) => {
+    setDeliverables((prev) => [...prev, deliverable]);
+  }, []);
+
+  const updateDeliverable = useCallback((id: string, changes: Partial<Deliverable>) => {
+    setDeliverables((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, ...changes } : d)),
+    );
+  }, []);
+
+  const deleteDeliverable = useCallback((id: string) => {
+    setDeliverables((prev) => prev.filter((d) => d.id !== id));
+  }, []);
+
   return (
     <AppDataContext.Provider
       value={{
@@ -95,6 +115,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         decisions,
         addDecision,
         addDecisionComment,
+        deliverables,
+        addDeliverable,
+        updateDeliverable,
+        deleteDeliverable,
       }}
     >
       {children}

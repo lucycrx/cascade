@@ -141,3 +141,16 @@ export interface DistributionChannel {
   name: string;
   enabled: boolean;
 }
+
+export type DeliverableStatus = 'not-started' | 'in-progress' | 'completed' | 'blocked';
+
+export interface Deliverable {
+  id: string;
+  workstreamId: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  status: DeliverableStatus;
+  progress: number;
+  assignee?: string;
+}
