@@ -10,38 +10,46 @@ export function LandingPage() {
       {/* Hero */}
       <section
         style={{
-          textAlign: 'center',
           paddingTop: 48,
           paddingBottom: 64,
         }}
       >
-        <img
-          src={heroImage}
-          alt=""
+        <div
           style={{
-            width: 180,
-            height: 180,
-            objectFit: 'contain',
-            marginBottom: 32,
-          }}
-        />
-        <h1
-          style={{
-            fontSize: '2.5rem',
-            fontWeight: 600,
-            letterSpacing: '-0.03em',
-            color: 'var(--color-text-primary)',
-            margin: 0,
-            lineHeight: 1.1,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 20,
+            marginBottom: 14,
           }}
         >
-          Cascade
-        </h1>
+          <img
+            src={heroImage}
+            alt=""
+            style={{
+              width: 56,
+              height: 56,
+              objectFit: 'contain',
+              flexShrink: 0,
+            }}
+          />
+          <h1
+            style={{
+              fontSize: '2.5rem',
+              fontWeight: 600,
+              letterSpacing: '-0.03em',
+              color: 'var(--color-text-primary)',
+              margin: 0,
+              lineHeight: 1.1,
+            }}
+          >
+            Cascade
+          </h1>
+        </div>
         <p
           style={{
             fontSize: '1.15rem',
             color: 'var(--color-text-secondary)',
-            marginTop: 14,
+            marginTop: 0,
             marginBottom: 0,
             fontWeight: 400,
             lineHeight: 1.5,
@@ -51,10 +59,10 @@ export function LandingPage() {
         </p>
         <div
           style={{
-            marginTop: 28,
+            marginTop: 24,
             display: 'flex',
-            justifyContent: 'center',
-            gap: 24,
+            alignItems: 'center',
+            gap: 12,
             fontSize: '0.8125rem',
             color: 'var(--color-text-tertiary)',
             fontWeight: 500,
@@ -62,11 +70,17 @@ export function LandingPage() {
           }}
         >
           <span>Aggregate</span>
-          <span style={{ opacity: 0.3 }}>·</span>
+          <svg width="16" height="8" viewBox="0 0 16 8" fill="none" style={{ opacity: 0.3 }}>
+            <path d="M0 4h12m0 0L9 1m3 3L9 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <span>Generate</span>
-          <span style={{ opacity: 0.3 }}>·</span>
+          <svg width="16" height="8" viewBox="0 0 16 8" fill="none" style={{ opacity: 0.3 }}>
+            <path d="M0 4h12m0 0L9 1m3 3L9 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <span>Track</span>
-          <span style={{ opacity: 0.3 }}>·</span>
+          <svg width="16" height="8" viewBox="0 0 16 8" fill="none" style={{ opacity: 0.3 }}>
+            <path d="M0 4h12m0 0L9 1m3 3L9 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <span>Share</span>
         </div>
       </section>
@@ -253,7 +267,7 @@ export function LandingPage() {
                 style={{
                   fontSize: 28,
                   fontWeight: 600,
-                  color: 'var(--color-border-default)',
+                  color: 'var(--color-interactive-primary)',
                   letterSpacing: '-0.02em',
                   lineHeight: 1,
                   display: 'block',
